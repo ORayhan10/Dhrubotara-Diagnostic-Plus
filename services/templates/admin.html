@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Certificate inventory &amp; expiry</h1>
+  <table><tr><th>Severity</th><th>Days left</th><th>Name</th><th>Source</th><th>Status</th></tr>
+  {% for i in items %}
+    <tr><td class="{{ i.severity }}">{{ i.severity }}</td><td>{{ i.days_left }}</td><td>{{ i.name }}</td><td>{{ i.file or i.source }}</td><td>{{ i.status }}</td></tr>
+  {% endfor %}</table>
+</div>
+<div class="card">
+  <h2>Recent alerts</h2>
+  <table>{% for a in alerts %}<tr><td class="muted">{{ a.ts }}</td><td class="{{ a.severity }}">{{ a.severity }}</td><td>{{ a.source }}</td><td>{{ a.message }}</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

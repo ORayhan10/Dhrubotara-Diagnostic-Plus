@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Reports for {{ patient.name }}</h1>
+  <table><tr><th>Report</th><th></th></tr>
+  {% for r in patient.reports %}<tr><td>{{ r }}</td><td><a href="/reports/{{ r }}.pdf">Download signed PDF</a></td></tr>{% endfor %}
+  </table>
+  <p class="muted">Every report is digitally signed by the approving pathologist. Anyone you forward it to can check it at <a href="/verify">/verify</a>.</p>
+  <p><a href="/logout">Log out</a></p>
+</div>
+{% endblock %}

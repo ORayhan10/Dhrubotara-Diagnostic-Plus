@@ -1,0 +1,33 @@
+{
+  "id": "TC-10",
+  "requirement": "CR7",
+  "threat": "Expired certificate causes outage (2025 incident)",
+  "description": "Expiry monitor scans CA database and deployed certificates; branch-04 certificate has ~10 days left",
+  "expected": "WARNING alert for IT; warning shown on the branch PC",
+  "observed": {
+    "summary": "WARNING: certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00; branch PC: \"This computer's certificate expires in 10 day(s). Please tell IT (ext. 101).\"",
+    "alerts": [
+      {
+        "ts": "2026-12-03T14:33:52.583+00:00",
+        "event": "ALERT",
+        "source": "expiry-monitor",
+        "severity": "WARNING",
+        "message": "certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00",
+        "serial": "6c753d3891d9f698f583696a20d472acc6b01b1c",
+        "days_left": 10.0
+      },
+      {
+        "ts": "2026-12-03T14:33:52.584+00:00",
+        "event": "ALERT",
+        "source": "expiry-monitor",
+        "severity": "WARNING",
+        "message": "certificate branch-04.dhrubotara.test (hosts\\branch-04\\client.cert.pem) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00",
+        "serial": "6c753d3891d9f698f583696a20d472acc6b01b1c",
+        "days_left": 10.0
+      }
+    ],
+    "scanned": 20
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc10_expiry_warning_raised"
+}

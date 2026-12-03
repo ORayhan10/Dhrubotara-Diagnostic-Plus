@@ -1,0 +1,20 @@
+{
+  "id": "TC-09",
+  "requirement": "CR7",
+  "threat": "Revoked certificate still accepted",
+  "description": "Branch-02 certificate revoked (keyCompromise) while the server holds a cached 'good' OCSP answer",
+  "expected": "On CRL immediately; uploads refused within the stated 60 s (server OCSP cache 30 s)",
+  "observed": {
+    "summary": "on CRL=True; refused after 30.7 s; message: \"This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).\"",
+    "client": {
+      "ok": false,
+      "status": 403,
+      "message": "This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).",
+      "technical": "revoked at 2026-12-03T14:33:21+00:00 (key_compromise) via ocsp",
+      "reference": "a8126963",
+      "queued": null
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc09_revocation_takes_effect_within_stated_time"
+}

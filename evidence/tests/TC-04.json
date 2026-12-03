@@ -1,0 +1,12 @@
+{
+  "id": "TC-04",
+  "requirement": "CR4",
+  "threat": "Misissuance: wrong-profile certificate used to impersonate a server",
+  "description": "A stolen branch-client certificate (EKU clientAuth) is used on a rogue server",
+  "expected": "Client refuses: unsuitable certificate purpose",
+  "observed": {
+    "summary": "connected=False; verify failed: unsuitable certificate purpose"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc04_branch_cert_cannot_act_as_server"
+}

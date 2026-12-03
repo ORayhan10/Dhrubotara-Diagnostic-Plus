@@ -1,0 +1,33 @@
+{
+  "id": "TC-08d",
+  "requirement": "CR6",
+  "threat": "Spoofing: upload with revoked client certificate",
+  "description": "Upload attempted with a revoked client certificate",
+  "expected": "Refused, reason logged, nothing stored",
+  "observed": {
+    "summary": "refused; staff message: \"This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).\"; server log: revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp; records 2->2",
+    "server_log": [
+      {
+        "ts": "2026-12-03T14:33:21.012+00:00",
+        "event": "upload-refused",
+        "code": "revoked",
+        "detail": "revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp",
+        "ref": "b34fb30f",
+        "peer": "127.0.0.1",
+        "subject": "CN=branch-08.dhrubotara.test,OU=decommissioned PC (stolen),O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD",
+        "serial": "3c0f07482b8bf1a5410aa40b4f9620d8a164a1ae",
+        "tls": "TLSv1.3"
+      }
+    ],
+    "client": {
+      "ok": false,
+      "status": 403,
+      "message": "This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).",
+      "technical": "revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp",
+      "reference": "b34fb30f",
+      "queued": null
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc08_mtls_negative[TC-08d]"
+}

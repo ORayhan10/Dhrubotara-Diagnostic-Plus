@@ -1,0 +1,12 @@
+{
+  "id": "TC-02",
+  "requirement": "CR5",
+  "threat": "Interception with an untrusted certificate (MITM)",
+  "description": "Attacker server presents a portal.dhrubotara.test certificate from a rogue CA",
+  "expected": "Client refuses the connection",
+  "observed": {
+    "summary": "connected=False; verify failed: self-signed certificate in certificate chain"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc02_untrusted_ca_rejected"
+}

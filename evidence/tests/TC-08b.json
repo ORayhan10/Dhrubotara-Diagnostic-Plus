@@ -1,0 +1,28 @@
+{
+  "id": "TC-08b",
+  "requirement": "CR6",
+  "threat": "Spoofing: upload with untrusted client certificate",
+  "description": "Upload attempted with a untrusted client certificate",
+  "expected": "Refused, reason logged, nothing stored",
+  "observed": {
+    "summary": "refused; staff message: \"Head office did not recognise this computer's certificate. Call IT (ext. 101).\"; server log: certificate verify failed: self-signed certificate in certificate chain; records 2->2",
+    "server_log": [
+      {
+        "ts": "2026-12-03T14:33:20.153+00:00",
+        "event": "tls-handshake-refused",
+        "service": "upload-api",
+        "peer": "127.0.0.1:14970",
+        "reason": "certificate verify failed: self-signed certificate in certificate chain",
+        "ssl_reason": "CERTIFICATE_VERIFY_FAILED"
+      }
+    ],
+    "client": {
+      "ok": false,
+      "message": "Head office did not recognise this computer's certificate. Call IT (ext. 101).",
+      "technical": "connection closed by head office after handshake ([WinError 10054] An existing connection was forcibly closed by the remote host); local diagnosis: Head office did not recognise this computer's certificate. Call IT (ext. 101).",
+      "queued": null
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc08_mtls_negative[TC-08b]"
+}

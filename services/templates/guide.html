@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>How to check a Dhrubotara report (1 page)</h1>
+  <p>Reports are signed by the pathologist who approved them. A signature proves <b>who</b> approved the report and that <b>nothing was changed</b> afterwards.</p>
+  <h3>Option 1 &ndash; online (easiest)</h3>
+  <ol>
+    <li>Open <code>https://portal.dhrubotara.test/verify</code> (check the padlock in the address bar).</li>
+    <li>Choose the PDF you received and press <b>Check report</b>.</li>
+    <li><b class="GENUINE">GENUINE</b> &ndash; safe to rely on. Check the patient name and report ID match.<br>
+        <b class="MODIFIED">MODIFIED</b>, <b class="REVOKED">REVOKED</b>, <b class="UNTRUSTED">UNTRUSTED</b> or <b class="INVALID">INVALID</b> &ndash; do <u>not</u> rely on it; call Dhrubotara on the number on our website (not a number written in the document).</li>
+  </ol>
+  <h3>Option 2 &ndash; in your PDF reader</h3>
+  <ol>
+    <li>Open the PDF in Adobe Acrobat Reader and click the <b>Signature panel</b>.</li>
+    <li>The signature should read &ldquo;signed by &hellip;@dhrubotara.test&rdquo; and &ldquo;document has not been modified&rdquo;.</li>
+    <li>Your reader shows &ldquo;validity unknown&rdquo; unless it trusts the Dhrubotara root certificate (<a href="/root.cert.pem">download</a>; fingerprint published on our website and printed at reception). In real life Dhrubotara would use a licensed CA so no extra step is needed.</li>
+  </ol>
+  <p class="muted">A printed copy or a screenshot cannot be verified &ndash; always ask for the PDF.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "id": "TC-01",
+  "requirement": "CR4, CR5",
+  "threat": "Spoofing of portal",
+  "description": "Client VM (trusts lab root) opens the portal over HTTPS",
+  "expected": "Chain leaf->issuing->root validates; TLS 1.3",
+  "observed": {
+    "summary": "HTTP 200, TLSv1.3 TLS_AES_256_GCM_SHA384, verified chain of 3",
+    "chain": [
+      "CN=portal.dhrubotara.test,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD",
+      "CN=Dhrubotara Lab Issuing CA 1,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD",
+      "CN=Dhrubotara Lab Root CA R1,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD"
+    ]
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc01_valid_chain_portal"
+}

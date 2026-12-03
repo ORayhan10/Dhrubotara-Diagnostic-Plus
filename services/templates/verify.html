@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Is this report genuine?</h1>
+  <p>Choose the PDF report you received. It is checked here and not stored.</p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="report" accept="application/pdf" required><br>
+    <button>Check report</button>
+  </form>
+  {% if error %}<p class="CRITICAL">{{ error }}</p>{% endif %}
+</div>
+{% if result %}
+<div class="card">
+  <div class="verdict {{ result.verdict }}">{{ result.verdict }}</div>
+  <p>{{ result.explanation }}</p>
+  {% for s in result.signatures %}
+  <details><summary class="muted">Technical details</summary>
+  <table>
+    {% for k in ['signer','signer_serial','signing_time','timestamp_trusted','intact','valid','trusted','revoked','coverage','modification_level','profile','error'] %}
+      {% if s.get(k) is not none %}<tr><th>{{ k }}</th><td>{{ s.get(k) }}</td></tr>{% endif %}
+    {% endfor %}
+  </table></details>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

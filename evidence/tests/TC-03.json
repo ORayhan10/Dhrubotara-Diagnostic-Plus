@@ -1,0 +1,12 @@
+{
+  "id": "TC-03",
+  "requirement": "CR5",
+  "threat": "Hostname-mismatch acceptance",
+  "description": "Client expects evil.dhrubotara.test but server presents portal.dhrubotara.test (valid lab cert)",
+  "expected": "Client refuses (hostname mismatch)",
+  "observed": {
+    "summary": "connected=False; verify failed: Hostname mismatch, certificate is not valid for 'evil.dhrubotara.test'."
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc03_hostname_mismatch_rejected"
+}

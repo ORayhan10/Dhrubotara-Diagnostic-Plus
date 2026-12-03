@@ -1,0 +1,17 @@
+{
+  "id": "TC-18",
+  "requirement": "EX4",
+  "threat": "Misissuance hidden from operators / log tampering",
+  "description": "Operator force-issues an 825-day server certificate outside the RA; then an old log entry is edited",
+  "expected": "Monitor raises HIGH out-of-policy alert; edit detected as CRITICAL integrity failure",
+  "observed": {
+    "summary": "HIGH: ['validity 825 d exceeds 90 d for tls-server', 'issued without an RA request', 'only 0 independent approval(s), 1 required', 'break-glass issuance (policy checks bypassed)']; CRITICAL: transparency log integrity failure: entry 3: entry_hash mismatch (entry content altered)",
+    "alerts": [
+      "break-glass issuance for 'payments.dhrubotara.test' (tls-server)",
+      "out-of-policy issuance serial 45ead8072e17effe7d2ad6f9b8abd8c3b7aede71 (CN=payments.dhrubotara.test,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD)",
+      "transparency log integrity failure: entry 3: entry_hash mismatch (entry content altered)"
+    ]
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc18_out_of_policy_issuance_alerted_and_log_tamper_detected"
+}

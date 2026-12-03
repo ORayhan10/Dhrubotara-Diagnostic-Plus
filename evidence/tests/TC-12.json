@@ -1,0 +1,57 @@
+{
+  "id": "TC-12",
+  "requirement": "CR5",
+  "threat": "Downgrade to weak / non-AEAD cipher suite",
+  "description": "Scanner probes 155 TLS<=1.2 suites against the upload API (legacy-enabled)",
+  "expected": "Only ECDHE + AEAD suites accepted",
+  "observed": {
+    "summary": "accepted: ECDHE-ECDSA-AES128-GCM-SHA256, ECDHE-ECDSA-AES256-GCM-SHA384, ECDHE-ECDSA-CHACHA20-POLY1305; ECDHE-ECDSA-AES128-SHA: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); ECDHE-ECDSA-AES256-SHA384: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); AES128-GCM-SHA256: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); DES-CBC3-SHA: not available in client OpenSSL",
+    "scan": {
+      "target": "upload.dhrubotara.test (127.0.0.1:14945)",
+      "versions": {
+        "TLSv1.0": {
+          "accepted": false,
+          "cipher": null,
+          "error": "TLSV1_ALERT_PROTOCOL_VERSION"
+        },
+        "TLSv1.1": {
+          "accepted": false,
+          "cipher": null,
+          "error": "TLSV1_ALERT_PROTOCOL_VERSION"
+        },
+        "TLSv1.2": {
+          "accepted": true,
+          "cipher": "ECDHE-ECDSA-AES256-GCM-SHA384",
+          "error": null
+        },
+        "TLSv1.3": {
+          "accepted": true,
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "error": null
+        }
+      },
+      "accepted_suites": [
+        {
+          "version": "TLSv1.2",
+          "cipher": "ECDHE-ECDSA-AES128-GCM-SHA256",
+          "compliant": true
+        },
+        {
+          "version": "TLSv1.2",
+          "cipher": "ECDHE-ECDSA-AES256-GCM-SHA384",
+          "compliant": true
+        },
+        {
+          "version": "TLSv1.2",
+          "cipher": "ECDHE-ECDSA-CHACHA20-POLY1305",
+          "compliant": true
+        }
+      ],
+      "violations": [],
+      "tested_suites": 155,
+      "compliant": true
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc12_weak_suites_refused"
+}

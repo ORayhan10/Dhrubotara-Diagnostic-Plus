@@ -1,0 +1,12 @@
+{
+  "id": "TC-19",
+  "requirement": "CR5",
+  "threat": "SSL stripping",
+  "description": "Browser requests http://portal.../verify",
+  "expected": "301 to HTTPS; HSTS header on HTTPS responses",
+  "observed": {
+    "summary": "HTTP 301 -> https://portal.dhrubotara.test:14943/verify; HSTS: max-age=31536000; includeSubDomains"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc19_http_redirect_and_hsts"
+}

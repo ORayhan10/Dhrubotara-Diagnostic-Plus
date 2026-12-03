@@ -1,0 +1,28 @@
+{
+  "id": "TC-08c",
+  "requirement": "CR6",
+  "threat": "Spoofing: upload with expired client certificate",
+  "description": "Upload attempted with a expired client certificate",
+  "expected": "Refused, reason logged, nothing stored",
+  "observed": {
+    "summary": "refused; staff message: \"This computer's certificate has expired. Call IT (ext. 101); uploads are kept in the outbox.\"; server log: certificate verify failed: certificate has expired; records 2->2",
+    "server_log": [
+      {
+        "ts": "2026-12-03T14:33:20.545+00:00",
+        "event": "tls-handshake-refused",
+        "service": "upload-api",
+        "peer": "127.0.0.1:14972",
+        "reason": "certificate verify failed: certificate has expired",
+        "ssl_reason": "CERTIFICATE_VERIFY_FAILED"
+      }
+    ],
+    "client": {
+      "ok": false,
+      "message": "This computer's certificate has expired. Call IT (ext. 101); uploads are kept in the outbox.",
+      "technical": "connection closed by head office after handshake ([WinError 10054] An existing connection was forcibly closed by the remote host); local diagnosis: This computer's certificate has expired. Call IT (ext. 101); uploads are kept in the outbox.",
+      "queued": null
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc08_mtls_negative[TC-08c]"
+}

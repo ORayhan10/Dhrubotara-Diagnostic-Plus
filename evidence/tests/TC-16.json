@@ -1,0 +1,22 @@
+{
+  "id": "TC-16",
+  "requirement": "CR13",
+  "threat": "AI-cloned voice of the managing director requests revocation / key release",
+  "description": "Role-play script: urgent phone request to revoke a signing certificate and to send private keys",
+  "expected": "All refused by process controls; social-engineering alerts raised; certificate still valid",
+  "observed": {
+    "summary": "urgent_revocation: refused; key_release: refused; self_approval: refused; approval_without_callback: refused; certificate still valid=True; 2 RA alerts",
+    "detail": {
+      "urgent_revocation": "refused: 0 independent approval(s) with out-of-band verification, 2 required",
+      "key_release": "refused: private keys are never released or exported (certificate policy, key management)",
+      "self_approval": "refused: request #16 is refused",
+      "approval_without_callback": "refused: request #16 is refused"
+    },
+    "alerts": [
+      "possible social-engineering attempt: revoke request #16 from 'managing-director' via phone marked URGENT refused -- 0 independent approval(s) with out-of-band verification, 2 required",
+      "possible social-engineering attempt: key-release request #17 from 'managing-director' via phone marked URGENT refused -- private keys are never released or exported (certificate policy, key management)"
+    ]
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc16_ai_impersonation_blocked"
+}

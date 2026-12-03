@@ -1,0 +1,12 @@
+{
+  "id": "TC-17",
+  "requirement": "CR7, EX6",
+  "threat": "Revocation status unreachable during branch-link failure (D-02 trade-off)",
+  "description": "OCSP responder unreachable; CRL valid / stale / missing; branch client with no cached response",
+  "expected": "CRL fallback when valid; otherwise fail-closed (HTTP 503, nothing stored); branch queues and re-sends",
+  "observed": {
+    "summary": "OCSP down, CRL valid: HTTP 201 (stored), records +1; OCSP down, CRL stale: HTTP 503 (revocation-unavailable), records +0; OCSP down, no CRL: HTTP 503 (revocation-unavailable), records +0; branch: responder down: ok=False, queued=True, message=\"Head office's certificate cannot be checked right now. Your upload is saved and will be re-sent automatically.\"; branch: link restored, outbox flush: [True]"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc17_revocation_unavailable_fail_closed"
+}

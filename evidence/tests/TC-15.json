@@ -1,0 +1,12 @@
+{
+  "id": "TC-15",
+  "requirement": "CR8, CR9",
+  "threat": "Signing-key compromise",
+  "description": "Report verified, then the pathologist's key is revoked (dual approval) and the report re-checked",
+  "expected": "Flagged REVOKED",
+  "observed": {
+    "summary": "before: GENUINE; after: REVOKED - WARNING: the signer's certificate has been revoked. Ask Dhrubotara to re-confirm this report."
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc15_report_signed_with_revoked_key_flagged"
+}

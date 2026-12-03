@@ -1,0 +1,12 @@
+{
+  "id": "TC-14",
+  "requirement": "CR8",
+  "threat": "Forged report (content edited)",
+  "description": "(a) result text edited in place; (b) a revision appended after signing",
+  "expected": "Both shown as MODIFIED",
+  "observed": {
+    "summary": "(a) MODIFIED intact=False; (b) MODIFIED coverage=ENTIRE_REVISION, modification=OTHER"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc14_modified_report_invalid"
+}

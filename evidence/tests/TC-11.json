@@ -1,0 +1,20 @@
+{
+  "id": "TC-11",
+  "requirement": "CR5",
+  "threat": "Protocol downgrade",
+  "description": "Client offers only TLS 1.0 / 1.1 (and 1.2 to the portal)",
+  "expected": "Connection refused; no session; refusal logged",
+  "observed": {
+    "summary": "portal TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.2: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.2: refused ([WinError 10054] An existing connection was forcibly closed by the remote host)",
+    "server_log_reasons": [
+      "protocol version below policy (downgrade attempt refused)",
+      "protocol version below policy (downgrade attempt refused)",
+      "protocol version below policy (downgrade attempt refused)",
+      "protocol version below policy (downgrade attempt refused)",
+      "protocol version below policy (downgrade attempt refused)",
+      "client certificate missing"
+    ]
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc11_legacy_protocol_refused"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "TC-21",
+  "requirement": "CR9",
+  "threat": "Private-key theft (key on shared drive)",
+  "description": "Inspect every private key in the lab; scan the project/repository for private keys",
+  "expected": "All keys encrypted (PKCS#8, scrypt); none opens without a passphrase; no key in the repository; lab/ git-ignored",
+  "observed": {
+    "summary": "20 keys, plaintext=0, opened without passphrase=0, keys found in repository=[]",
+    "fingerprints": {
+      "fixtures/branch-07-wrong-profile/client.key.pem": null,
+      "fixtures/branch-08-revoked/client.key.pem": null,
+      "fixtures/branch-09-expired/client.key.pem": null,
+      "fixtures/rogue/rogue-client.key.pem": null,
+      "fixtures/rogue/rogue-portal.key.pem": null,
+      "hosts/branch-01/client.key.pem": null,
+      "hosts/branch-02/client.key.pem": null,
+      "hosts/branch-03/client.key.pem": null,
+      "hosts/branch-04/client.key.pem": null,
+      "hosts/head-office/portal.key.pem": null,
+      "hosts/head-office/upload.key.pem": null,
+      "hosts/pathologists/dr-a/signing.key.pem": null,
+      "hosts/pathologists/dr-b/signing.key.pem": null,
+      "issuing-ca/issuing.key.pem": null,
+      "issuing-ca/ocsp-responder.key.pem": null,
+      "issuing-ca/tsa.key.pem": null,
+      "root-ca/root.key.pem": null,
+      "tmp/bg/srv.key.pem": null,
+      "tmp/dr-c/signing.key.pem": null,
+      "tmp/evil/srv.key.pem": null
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc21_private_keys_protected"
+}

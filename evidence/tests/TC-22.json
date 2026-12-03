@@ -1,0 +1,19 @@
+{
+  "id": "TC-22",
+  "requirement": "CR4, CR9",
+  "threat": "Issuing-CA misuse / root-key exposure",
+  "description": "Inspect CA certificates and the root usage log; check no online service can load the root key",
+  "expected": "Issuing CA pathLen=0 with name constraints; root used only 3 times (create, sign issuing CA, root CRL); no service references the root key",
+  "observed": {
+    "summary": "pathLen=0; nameConstraints=['dhrubotara.test', 'dhrubotara.test']; root uses=3; root key referenced by services=False",
+    "root_usage_log": [
+      "2026-12-03T14:33:14.749+00:00\tcreate root CA e34a9f45e28da947a6a88fdf37be60da41d1078",
+      "2026-12-03T14:33:14.785+00:00\tsign issuing CA 6f4a39b7163c943e0bd13ea637f778a53a2823a3",
+      "2026-12-03T14:33:14.822+00:00\tsign root CRL #1"
+    ],
+    "root_sha256": "b17101480162cfb47fcd4a07de741d2852f22b605c3719dc31f6a6dbaafe7ba3",
+    "issuing_sha256": "d5ffdeb3a6940c797fe47c20348daec31fc0f25ca6a7bab1af2561b2a21b01af"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc22_ca_hierarchy_and_offline_root"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "TC-20",
+  "requirement": "CR5, CR8",
+  "threat": "Information disclosure of reports",
+  "description": "Patient logs in with phone + one-time code over TLS 1.3, downloads own report, tries another patient's report",
+  "expected": "Own report downloads and verifies GENUINE; other report 403; cookie Secure+HttpOnly",
+  "observed": {
+    "summary": "login 302; own report 200 (GENUINE); other report 403; TLSv1.3; cookie flags: True"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc20_patient_login_and_download"
+}

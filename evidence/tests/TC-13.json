@@ -1,0 +1,29 @@
+{
+  "id": "TC-13",
+  "requirement": "CR8",
+  "threat": "Forged report accepted as genuine (2026 incident)",
+  "description": "Doctor uploads a genuine signed report to the portal /verify page",
+  "expected": "GENUINE, signer and timestamped signing time shown",
+  "observed": {
+    "summary": "GENUINE: Genuine. Signed by Dr. A. Synthetic, Consultant Pathologist <pathologist.a@dhrubotara.test> at 2026-12-03T14:33:17.208578+00:00 and not changed since.",
+    "details": {
+      "coverage": "ENTIRE_FILE",
+      "docmdp_ok": true,
+      "field": "PathologistSignature",
+      "intact": true,
+      "modification_level": "NONE",
+      "profile": "doc-signing",
+      "revoked": false,
+      "signer": "Dr. A. Synthetic, Consultant Pathologist <pathologist.a@dhrubotara.test>",
+      "signer_serial": "3907ca1aed8ae063cee3979b12046e0be7c7df13",
+      "signing_time": "2026-12-03T14:33:17.208578+00:00",
+      "summary": "INTACT:TRUSTED,TIMESTAMP_TOKEN<INTACT:TRUSTED>,UNTOUCHED",
+      "timestamp_trusted": true,
+      "trusted": true,
+      "valid": true,
+      "verdict": "GENUINE"
+    }
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc13_genuine_report_verifies"
+}

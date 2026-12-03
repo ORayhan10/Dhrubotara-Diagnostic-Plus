@@ -1,0 +1,5 @@
+# Dhrubotara lab names (.test is reserved, RFC 2606) -- add to the hosts file of the lab client only
+127.0.0.1  portal.dhrubotara.test
+127.0.0.1  upload.dhrubotara.test
+127.0.0.1  ocsp.dhrubotara.test
+127.0.0.1  crl.dhrubotara.test

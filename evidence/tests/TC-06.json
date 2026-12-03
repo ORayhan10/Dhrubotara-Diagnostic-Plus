@@ -1,0 +1,12 @@
+{
+  "id": "TC-06",
+  "requirement": "CR4",
+  "threat": "Misissuance: certificate for a name outside Dhrubotara's domain",
+  "description": "RA request for portal.evil-bank.example; then same name force-issued via break-glass",
+  "expected": "Request refused by policy; force-issued cert rejected by clients (name constraints)",
+  "observed": {
+    "summary": "RA: outside certificate policy: name 'portal.evil-bank.example' not allowed for profile tls-server (pattern ^[a-z0-9-]+\\.dhrubotara\\.test$); client: connected=False, verify failed: permitted subtree violation"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc06_out_of_policy_name_refused_and_name_constraints"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "TC-05",
+  "requirement": "CR4, CR13",
+  "threat": "Misissuance without the required approval",
+  "description": "Signing-certificate request with only 1 of the 2 required approvals is executed",
+  "expected": "Refused; nothing issued; refusal in transparency log",
+  "observed": {
+    "summary": "refused: 1 independent approval(s) with out-of-band verification, 2 required; certificates 13->13",
+    "translog": [
+      {
+        "actor": "it-officer-2",
+        "channel": "ticket",
+        "entry_hash": "7629ac336543a9826639b3013edb30b51ea126b686773156d489330db3ff7ef3",
+        "event": "refused",
+        "kind": "issue",
+        "prev_hash": "3b98f43a9a1fa4707a9769b4eecd6e4c0be3c072d74b70bd6e61495140090f5e",
+        "reason": "1 independent approval(s) with out-of-band verification, 2 required",
+        "request_id": 11,
+        "requester": "it-officer-1",
+        "seq": 14,
+        "ts": "2026-12-03T14:33:19.298+00:00",
+        "urgent": false
+      }
+    ]
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc05_issuance_without_required_approval_refused"
+}
