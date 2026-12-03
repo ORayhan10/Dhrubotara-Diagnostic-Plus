@@ -1,0 +1,11 @@
+Fonts in this folder are self-hosted (no requests to external font services, so the
+isolated lab never contacts the internet). Files obtained from the Fontsource npm
+packages (@fontsource/inter, @fontsource/plus-jakarta-sans), latin subset, WOFF2.
+
+* Inter -- Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+* Plus Jakarta Sans -- Copyright (c) 2020 The Plus Jakarta Sans Project Authors
+  (https://github.com/tokotype/PlusJakartaSans)
+
+Both are licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). The OFL permits use, embedding and redistribution
+with software; the fonts may not be sold on their own.

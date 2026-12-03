@@ -1,0 +1,17 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Bookings, share links & messages{% endblock %}
+{% block admin %}
+<h2 style="font-size:1.2rem">Bookings</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Ref</th><th>Created</th><th>Name</th><th>Phone</th><th>Tests</th><th>Where</th><th>When</th><th>Status</th></tr></thead><tbody>
+{% for b in bookings %}<tr><td><b>{{ b.ref }}</b></td><td class="muted">{{ b.created_at[:16].replace('T',' ') }}</td><td>{{ b.name }}</td><td>{{ b.phone }}</td><td class="small">{{ b.tests|replace('"','')|replace('[','')|replace(']','') }}</td><td class="small">{{ b.location }}</td><td>{{ b.date }} {{ b.slot }}</td><td><span class="badge blue">{{ b.status }}</span></td></tr>
+{% else %}<tr><td class="muted">No bookings yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="font-size:1.2rem;margin-top:30px">Patient share links</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Token</th><th>Report</th><th>Patient</th><th>Created</th><th>Expires</th><th>Opened</th><th>Status</th></tr></thead><tbody>
+{% for s in shares %}<tr><td class="mono">{{ s.token[:8] }}…</td><td>{{ s.report_id }}</td><td>{{ s.phone[:3] }}•••{{ s.phone[-3:] }}</td><td class="muted">{{ s.created_at[:16].replace('T',' ') }}</td><td>{{ s.expires_at[:10] }}</td><td>{{ s.views }}×</td>
+  <td>{% if s.revoked %}<span class="badge gray">withdrawn</span>{% elif s.expires_at < now %}<span class="badge gray">expired</span>{% else %}<span class="badge ok">active</span>{% endif %}</td></tr>
+{% else %}<tr><td class="muted">No share links yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="font-size:1.2rem;margin-top:30px">Contact messages</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Ref</th><th>Received</th><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th></tr></thead><tbody>
+{% for m in messages %}<tr><td><b>{{ m.ref }}</b></td><td class="muted">{{ m.created_at[:16].replace('T',' ') }}</td><td>{{ m.name }}</td><td class="small">{{ m.phone }}<br>{{ m.email }}</td>
+  <td>{% if 'concern' in m.topic %}<span class="badge warn">{{ m.topic }}</span>{% else %}{{ m.topic }}{% endif %}</td><td class="small">{{ m.message }}</td></tr>
+{% else %}<tr><td class="muted">No messages yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

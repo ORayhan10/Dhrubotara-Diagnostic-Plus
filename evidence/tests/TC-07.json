@@ -9,14 +9,14 @@
     "results": [
       {
         "ok": true,
-        "receipt": "443f8ebc1b824c86a44e1aad07f92f50",
+        "receipt": "da0b7fb70b7b45599e2da06428fd0a90",
         "branch": "BRANCH-01",
         "tls_version": "TLSv1.3",
         "cipher": "TLS_AES_256_GCM_SHA384"
       },
       {
         "ok": true,
-        "receipt": "c439d8e8193b4518a69234e60c9acb95",
+        "receipt": "1da2713db35140378ef9072055133139",
         "branch": "BRANCH-03",
         "tls_version": "TLSv1.2",
         "cipher": "ECDHE-ECDSA-AES256-GCM-SHA384"

@@ -7,7 +7,7 @@
   "observed": {
     "summary": "accepted: ECDHE-ECDSA-AES128-GCM-SHA256, ECDHE-ECDSA-AES256-GCM-SHA384, ECDHE-ECDSA-CHACHA20-POLY1305; ECDHE-ECDSA-AES128-SHA: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); ECDHE-ECDSA-AES256-SHA384: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); AES128-GCM-SHA256: refused (SSLV3_ALERT_HANDSHAKE_FAILURE); DES-CBC3-SHA: not available in client OpenSSL",
     "scan": {
-      "target": "upload.dhrubotara.test (127.0.0.1:14945)",
+      "target": "upload.dhrubotara.test (127.0.0.1:3949)",
       "versions": {
         "TLSv1.0": {
           "accepted": false,

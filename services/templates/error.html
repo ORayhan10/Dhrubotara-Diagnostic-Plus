@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ code }} — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="section"><div class="container center" style="max-width:640px">
+  <div class="icon-tile" style="margin:0 auto 18px">{{ icon('alert') }}</div>
+  <h1>{% if code == 404 %}Page not found{% elif code == 403 %}Access denied{% else %}Something went wrong{% endif %}</h1>
+  <p class="lead">{% if code == 403 %}You do not have permission to view this page. Patient reports are only available after logging in; the IT console is reachable from the head-office network only.{% elif code == 404 %}The page or link you followed does not exist or has expired.{% else %}{{ message }}{% endif %}</p>
+  <a class="btn btn-primary" href="/">Back to home</a>
+</div></section>
+{% endblock %}

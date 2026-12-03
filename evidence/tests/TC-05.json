@@ -10,15 +10,15 @@
       {
         "actor": "it-officer-2",
         "channel": "ticket",
-        "entry_hash": "7629ac336543a9826639b3013edb30b51ea126b686773156d489330db3ff7ef3",
+        "entry_hash": "7c1da234fe1a1ac2c0757f4e22459bcd5d9f8b11bafabfd76dac160d3c71fbbe",
         "event": "refused",
         "kind": "issue",
-        "prev_hash": "3b98f43a9a1fa4707a9769b4eecd6e4c0be3c072d74b70bd6e61495140090f5e",
+        "prev_hash": "6dc7e1fd57f8c65fd99f13f9189534346d127019d66bbb2abec2c03749452815",
         "reason": "1 independent approval(s) with out-of-band verification, 2 required",
         "request_id": 11,
         "requester": "it-officer-1",
         "seq": 14,
-        "ts": "2026-12-03T14:33:19.298+00:00",
+        "ts": "2026-12-03T16:09:21.096+00:00",
         "urgent": false
       }
     ]

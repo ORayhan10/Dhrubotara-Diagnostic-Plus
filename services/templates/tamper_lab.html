@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% block title %}Tamper detection lab — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container flex">
+  <div><div class="crumbs"><a href="/">Home</a> / Tamper lab</div><span class="eyebrow">PAdES · SHA-256 · forgery attempts</span>
+    <h1>Tamper detection lab</h1><p>Play the forger. Pick a real signed report, choose how to alter it, and watch the production verifier catch it. Every result below comes from the same code that checks reports on the <a href="/verify">Verify</a> page — nothing is simulated.</p></div>
+  <a class="btn btn-primary" href="/verify">Verify a report {{ icon('arrow') }}</a>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="grid grid-2" style="align-items:start">
+    <form method="post" class="card">
+      <h3>{{ icon('zap') }} 1. Forge a signed report</h3>
+      <p class="muted">Real attack on a real PAdES-signed PDF from the lab (CR8, threat T-06 “forged report”).</p>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label class="field">Signed report<select class="input" name="rid">
+        {% for r in ids %}<option value="{{ r }}" {{ 'selected' if r == rid }}>{{ r }} — {{ reg[r].conclusion_type }} · signed by {{ reg[r].signer.split(',')[0] }}</option>{% endfor %}</select></label>
+      <label class="field">Attack
+        {% for k, label in attacks.items() %}<label style="display:flex;gap:10px;font-weight:400;margin-top:10px"><input type="radio" name="attack" value="{{ k }}" {{ 'checked' if k == attack }}> {{ label }}</label>{% endfor %}</label>
+      <label class="field">Forged result text <span class="hint">e.g. POSITIVE, REACTIVE, FIT</span><input class="input" name="text" value="{{ text }}" maxlength="40"></label>
+      {% if meta.conclusion %}<p class="small muted">Genuine conclusion in {{ rid }}: <b>{{ meta.conclusion }}</b> ({{ meta.panel }}, {{ meta.date }})</p>{% endif %}
+      <button class="btn btn-primary">{{ icon('zap') }} Run the attack</button>
+    </form>
+    <div class="terminal"><div class="tbar"><i></i><i></i><i></i><span>what the verifier checks</span></div>
+<pre><span class="p">1.</span> <span class="c">Byte range</span>   the signature covers the whole file
+<span class="p">2.</span> <span class="c">Digest</span>       SHA-256 of the signed bytes matches the
+               digest inside the CMS signature
+<span class="p">3.</span> <span class="c">Signature</span>    RSA-3072 PKCS#1 over the signed attributes
+<span class="p">4.</span> <span class="c">Chain</span>        signer → Dhrubotara Issuing CA → offline root
+<span class="p">5.</span> <span class="c">Profile</span>      document-signing certificate (non-repudiation)
+<span class="p">6.</span> <span class="c">Revocation</span>   CRL, hard-fail
+<span class="p">7.</span> <span class="c">Timestamp</span>    RFC 3161 token from the lab TSA
+<span class="p">8.</span> <span class="c">Register</span>     exact SHA-256 recorded when it was issued
+
+<span class="g">any failure</span> → verdict is <span class="r">not GENUINE</span></pre></div>
+  </div>
+
+  {% if error %}<div class="alert bad" style="margin-top:26px">{{ icon('alert') }}<div>{{ error }}</div></div>{% endif %}
+  {% if out %}
+  <div class="alert info" style="margin-top:30px">{{ icon('terminal') }}<div><b>What the forger did:</b> {{ out.how }}</div></div>
+  <div class="grid grid-2" style="margin-top:6px">
+    {% for label, side in [('Original (as issued)', out.original), ('Forged copy', out.forged)] %}{% set v = side.res.verdict %}
+    <div class="{{ 'passed' if v == 'GENUINE' else 'critical' }}">
+      <h3>{{ icon('check-circle' if v == 'GENUINE' else 'alert') }} {{ label }}: {{ v }}</h3>
+      <p>{{ side.res.explanation }}</p>
+      <p class="small" style="margin-bottom:6px"><b>SHA-256 of the file</b> ({{ "{:,}".format(side.size) }} bytes)</p>
+      <div class="hashbox {{ '' if v == 'GENUINE' else 'bad' }}">{{ side.sha256 }}</div>
+      <p class="small" style="margin:12px 0 0">{% if side.match %}Register: matches <b>{{ side.match.report_id }}</b> issued {{ side.match.issued[:10] }}{% else %}Register: <b>no issued report has this fingerprint</b>{% endif %}</p>
+      {% set s0 = (side.res.signatures or [{}])[0] %}
+      {% if side.res.signatures %}<p class="small" style="margin:6px 0 0">intact={{ s0.intact }} · valid={{ s0.valid }} · trusted={{ s0.trusted }} · coverage={{ s0.coverage }}{% if s0.modification_level %} · modifications={{ s0.modification_level }}{% endif %}</p>{% else %}<p class="small" style="margin:6px 0 0">No signature present in the file.</p>{% endif %}
+    </div>{% endfor %}
+  </div>
+  <p style="margin-top:20px"><a class="btn btn-ghost" href="/tamper-lab/{{ out.token }}.pdf">{{ icon('download') }} Download the forged PDF</a>
+    <a class="btn btn-ghost" href="/verify">{{ icon('upload') }} Upload it on the Verify page</a>
+    <span class="muted small">Forged samples are deleted after one hour.</span></p>
+  {% endif %}
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="card" style="padding:40px">
+    <h2>Real-time hash playground</h2>
+    <p class="muted">Change any character of the report text and the SHA-256 digest changes completely (avalanche effect). A digital signature is made over this digest, so an attacker who edits the text would need the pathologist's private key to make a matching signature. Hashing runs in your browser (Web Crypto API).</p>
+    <p><button type="button" class="btn btn-danger btn-sm" id="pg-tamper">{{ icon('zap') }} Simulate attacker tampering</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="pg-reset">{{ icon('refresh') }} Reset to the signed original</button></p>
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <label class="field">Clinical report text (report.txt)
+          <textarea class="input" id="pg-text" rows="7" spellcheck="false">Dhrubotara Diagnostics - Report R-1002
+Patient: Synthetic Patient Karim (SYN-0043)
+Test: Complete Blood Count
+Haemoglobin 14.2 g/dL | Platelets 245 x10^9/L
+Conclusion: NORMAL
+Approved: Dr. Tanvir Hossain</textarea></label>
+        <p class="small" style="margin-bottom:6px"><b>SHA-256 computed now</b></p>
+        <div class="hashbox" id="pg-hash">…</div>
+        <p class="small" style="margin:12px 0 6px"><b>SHA-256 inside the signature</b> (when it was signed)</p>
+        <div class="hashbox" id="pg-base" style="color:#a1a1aa">…</div>
+      </div>
+      <div id="pg-status" class="passed"><h3>{{ icon('check-circle') }} Digest matches the signed digest</h3><p>The text is exactly what the pathologist signed.</p></div>
+    </div>
+    <p class="muted small" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><b>Why this prevents forgery:</b> the attacker does not hold the pathologist's private key (it never leaves the signing workstation and is encrypted at rest), so any change — even “NORMAL” → “ABNORM” — produces a digest the signature does not match, and the verifier reports MODIFIED.</p>
+  </div>
+</div></section>
+{% endblock %}

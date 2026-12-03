@@ -1,0 +1,41 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Pathologist approval &amp; signing studio{% endblock %}
+{% block admin %}
+<p class="muted">Signing workstation (local only). The pathologist reviews a result, then signs the final PDF with their personal document-signing key. The PDF gets an RFC 3161 timestamp from the repository, a QR code and an entry in the issued-report register, and appears in the patient's portal.</p>
+{% if msg %}<div class="alert ok">{{ icon('check-circle') }}<div>{{ msg }}</div></div>{% endif %}
+{% if err %}<div class="alert bad">{{ icon('alert') }}<div>{{ err }}</div></div>{% endif %}
+<div class="grid grid-2" style="align-items:start">
+  <div class="card"><h3>Active document-signing certificates</h3>
+    {% for s in signers %}<div style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px;background:var(--bg-soft)">
+      <b>{{ s.title }}</b> <span class="badge {{ 'ok' if s.status == 'valid' else 'bad' }}">{{ s.status }}</span><br>
+      <span class="small"><b>Certificate:</b> {{ s.email }} · <b>Algorithm:</b> {{ s.key_type }} / SHA-256 (PAdES B-T)<br>
+      <b>Key usage:</b> digitalSignature, nonRepudiation · <b>Valid to:</b> {{ s.not_after }}<br>
+      <b>Serial:</b> <span class="mono">{{ s.serial[:20] }}…</span> · <b>Key storage:</b> encrypted PKCS#8 on the signing workstation (production: smart card / token)</span></div>{% endfor %}
+  </div>
+  <div class="terminal"><div class="tbar"><i></i><i></i><i></i><span>signing log (lab/logs/reports.jsonl)</span></div>
+<pre>{% for e in log %}<span class="p">{{ e.ts[:19].replace('T',' ') }}</span> <span class="g">signed</span> {{ e.file }}
+   <span class="p">by</span> {{ e.signer }} <span class="p">serial</span> {{ e.serial[:12] }}…
+{% else %}<span class="p">nothing signed yet</span>{% endfor %}</pre></div>
+</div>
+
+<h2 style="font-size:1.3rem;margin-top:34px">Clinical case queue</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Case</th><th>Patient</th><th>Panel</th><th>Result to approve</th><th>Status</th><th>Sign-off</th></tr></thead><tbody>
+{% for c in cases %}{% set p = pts.get(c.phone, {}) %}<tr><td>#{{ c.id }}</td><td>{{ p.name }}<br><span class="small muted">{{ p.patient_id }} · {{ c.age_sex }}</span></td><td>{{ c.panel }}</td><td><b>{{ c.conclusion }}</b></td>
+  <td>{% if c.status == 'signed' %}<span class="badge ok">signed → {{ c.report_id }}</span>{% else %}<span class="badge warn">awaiting review</span>{% endif %}</td>
+  <td>{% if c.status == 'pending' %}<form method="post" action="/admin/studio/sign" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="case" value="{{ c.id }}">
+      <select class="input" name="signer" style="margin:0;width:auto;padding:9px">{% for s in signers %}<option value="{{ s.key }}">{{ s.title.split(',')[0] }}</option>{% endfor %}</select>
+      <label class="small"><input type="checkbox" name="reviewed" value="1"> reviewed</label>
+      <button class="btn btn-primary btn-sm">{{ icon('pen') }} Sign</button></form>
+    {% else %}<span class="small muted">{{ c.signer }} · {{ (c.signed_at or '')[:16].replace('T',' ') }}</span> <a class="small" href="/verify?id={{ c.report_id }}">verify</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+
+<div class="card" style="margin-top:26px"><h3>Add a case (synthetic result)</h3>
+  <form method="post" action="/admin/studio/case" class="form-row" style="grid-template-columns:repeat(4,1fr) auto;align-items:end">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label class="field" style="margin:0">Patient<select class="input" name="phone">{% for ph, p in pts.items() %}<option value="{{ ph }}">{{ p.name }}</option>{% endfor %}</select></label>
+    <label class="field" style="margin:0">Panel<select class="input" name="panel">{% for x in panels %}<option>{{ x }}</option>{% endfor %}</select></label>
+    <label class="field" style="margin:0">Conclusion<input class="input" name="conclusion" value="NORMAL" maxlength="40"></label>
+    <label class="field" style="margin:0">Age / sex<input class="input" name="age_sex" value="30 / F" maxlength="10"></label>
+    <button class="btn btn-ghost">Add</button>
+  </form></div>
+{% endblock %}

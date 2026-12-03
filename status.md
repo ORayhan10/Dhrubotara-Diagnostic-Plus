@@ -19,7 +19,9 @@ build and validate the system first, documentation after the team has diagnosed 
 | CR7 | Fail-closed + CRL fallback + bounded 4 h cached-OCSP window; branch outbox (D-02) | ✅ | TC-17 |
 | CR8 | Per-pathologist PAdES signatures + RFC 3161 timestamp; web `/verify`, CLI, 1-page guide | ✅ | TC-13, TC-14, TC-15, TC-20 |
 | CR9 | Keys generated on host, PKCS#8+scrypt, no export path, root-use log, compromise playbook | ✅ | TC-21, TC-22, `docs/RUNBOOK.md` |
-| CR12 | 26 automated tests (≥ 13 required) covering all 7.1 categories; evidence + SHA-256 index | ✅ | `evidence/TEST_RESULTS.md`, `evidence/INDEX.md` |
+| CR12 | 27 automated tests (≥ 13 required) covering all 7.1 categories; evidence + SHA-256 index | ✅ | `evidence/TEST_RESULTS.md`, `evidence/INDEX.md` |
+| — | Website redesign (monochrome clinical design after the team's reference site; Inter + Plus Jakarta Sans, self-hosted) with live security status bar, PKI & SOC page, tamper lab (real forgeries), evidence gallery, doctor batch verifier, patient console, contact form, pathologist signing studio | ✅ | TC-20, TC-23; `services/` |
+| CR1/2/3/10/11, A6 | Draft tables as data (`services/content.py`), shown in the IT console `/admin/security/...` | 🟡 draft — team must review/verify (ATT&CK IDs, legal refs) | `/admin/security/*` |
 | CR13 | AI-impersonation controls (no action on request alone, call-back, role separation, dual approval, no key release, alerts) | ✅ | TC-16; demo step 10 |
 | EX4 | Hash-chained transparency log + policy monitor + alerts; tamper detection | ✅ | TC-05, TC-18 |
 | EX6 | Link simulator; client-OCSP vs OCSP-stapling measured under 3 conditions | ✅ | `evidence/EX6_measurements.md`, TC-17 |
@@ -29,6 +31,7 @@ build and validate the system first, documentation after the team has diagnosed 
 1. `python pkictl.py bootstrap --force` → `python run_lab.py`
 2. Second terminal: `python -m tools.demo` (walks through all 11 demo-checklist steps)
 3. `python -m pytest -v` (≈ 1 min, uses its own temporary lab)
+3a. Browser: `https://portal.dhrubotara.test:8443/` → Home, PKI & SOC, Tamper Lab, Evidence; from this PC also `/admin` and `/admin/studio`
 4. Optional browser test: see README → "Using a browser"
 
 ### Known limitations (to discuss in the report)
@@ -43,7 +46,7 @@ build and validate the system first, documentation after the team has diagnosed 
 
 | # | Deliverable | Status |
 |---|---|---|
-| WP1 | System description, architecture + DFD diagrams, A1 asset inventory (≥ 15), A2 stakeholders (≥ 8, ≥ 3 conflicts) | ⏳ |
+| WP1 | System description, architecture + DFD diagrams, A1 asset inventory (≥ 15), A2 stakeholders (≥ 8, ≥ 3 conflicts) | 🟡 draft tables + architecture diagram in the IT console; written text pending |
 | WP2 | STRIDE per trust boundary, 2 attack trees, A3 risk register with ATT&CK IDs | ⏳ |
 | WP3 | Certificate policy (≤ 3 pages), A4 design decisions (≥ 3: D-01 legacy TLS, D-02 fail mode, D-04 personal keys…), A5 standards (≥ 5, ≥ 3 gaps), A6 interaction matrix | ⏳ |
 | WP4 | Build notes, sanitized configs (`evidence/certificates.md` generated) | 🟡 partly (auto-generated) |

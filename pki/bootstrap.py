@@ -25,8 +25,8 @@ BRANCHES = {
     "branch-03": "Old Dhaka collection centre (legacy instrument PC, TLS 1.2)",
 }
 PATHOLOGISTS = {
-    "dr-a": ("pathologist.a@dhrubotara.test", "Dr. A. Synthetic, Consultant Pathologist"),
-    "dr-b": ("pathologist.b@dhrubotara.test", "Dr. B. Synthetic, Consultant Pathologist"),
+    "dr-a": ("pathologist.a@dhrubotara.test", "Dr. Ayesha Karim, Head of Pathology"),
+    "dr-b": ("pathologist.b@dhrubotara.test", "Dr. Tanvir Hossain, Consultant Pathologist"),
 }
 
 UTC = dt.timezone.utc
@@ -172,15 +172,30 @@ def make_reports() -> None:
     lab = settings.lab()
     ho = lab.head_office
     stamper = reports.tsa_stamper()
+    people = {  # fictional, synthetic patients
+        "01700000000": ("Synthetic Patient Rahima", "SYN-0042", "34 / F"),
+        "01700000001": ("Synthetic Patient Karim", "SYN-0043", "52 / M"),
+        "01700000002": ("Synthetic Patient Sadia", "SYN-0044", "27 / F"),
+    }
+    plan = [  # (report id, signer, conclusion, panel, phone, days ago)
+        ("R-1001", "dr-a", "NORMAL", "General Health Screen", "01700000000", 0),
+        ("R-1002", "dr-b", "NORMAL", "Complete Blood Count", "01700000001", 1),
+        ("R-1003", "dr-a", "FIT FOR EMPLOYMENT", "Pre-Employment Medical", "01700000002", 0),
+        ("R-1004", "dr-b", "WITHIN REFERENCE LIMITS", "Lipid Profile", "01700000000", 21),
+        ("R-1005", "dr-a", "EUTHYROID", "Thyroid Profile", "01700000002", 45),
+    ]
     patients = {}
-    for i, (rid, dr, concl) in enumerate([("R-1001", "dr-a", "NORMAL"), ("R-1002", "dr-b", "NORMAL"),
-                                          ("R-1003", "dr-a", "FIT FOR EMPLOYMENT")]):
-        rep = reports.synthetic_report(rid, PATHOLOGISTS[dr][1], concl)
+    for rid, dr, concl, panel, phone, ago in plan:
+        name, pid, age = people[phone]
+        rep = reports.synthetic_report(rid, PATHOLOGISTS[dr][1], concl, panel=panel, patient_name=name,
+                                       patient_id=pid, age_sex=age, days_ago=ago)
         raw = reports.generate_report_pdf(rep, ho / "reports" / "unsigned" / f"{rid}.pdf")
-        reports.sign_report(raw, ho / "reports" / f"{rid}.pdf", lab.signer(dr), timestamper=stamper)
+        signed = reports.sign_report(raw, ho / "reports" / f"{rid}.pdf", lab.signer(dr), timestamper=stamper)
+        reports.register(rep, signed, PATHOLOGISTS[dr][1])
         raw.unlink()
-        phone = f"0170000000{i}"
-        patients.setdefault(phone, {"patient_id": rep["patient_id"], "name": rep["patient_name"], "reports": []})
-        patients[phone]["reports"].append(rid)
+        p = patients.setdefault(phone, {"patient_id": pid, "name": name, "reports": [], "details": {}})
+        p["reports"].append(rid)
+        p["details"][rid] = {"panel": panel, "date": rep["reported"], "pathologist": PATHOLOGISTS[dr][1],
+                             "conclusion": concl}
     (ho / "reports" / "unsigned").rmdir()
     (ho / "patients.json").write_text(json.dumps(patients, indent=2))

@@ -8,10 +8,10 @@
     "summary": "refused; staff message: \"This computer's certificate has expired. Call IT (ext. 101); uploads are kept in the outbox.\"; server log: certificate verify failed: certificate has expired; records 2->2",
     "server_log": [
       {
-        "ts": "2026-12-03T14:33:20.545+00:00",
+        "ts": "2026-12-03T16:09:22.305+00:00",
         "event": "tls-handshake-refused",
         "service": "upload-api",
-        "peer": "127.0.0.1:14972",
+        "peer": "127.0.0.1:3983",
         "reason": "certificate verify failed: certificate has expired",
         "ssl_reason": "CERTIFICATE_VERIFY_FAILED"
       }

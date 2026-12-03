@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Booking received — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="section"><div class="container" style="max-width:720px">
+  <div class="verdict GENUINE"><div class="big">{{ icon('check') }}</div><div><h2>Booking received</h2>
+    <p style="margin:0">Your reference is <b>{{ b.ref }}</b>. We have sent a confirmation SMS to {{ b.phone[:3] }}•••••{{ b.phone[-3:] }}.</p></div></div>
+  <div class="table-wrap" style="margin-top:22px"><table class="data kv">
+    <tr><th>Reference</th><td>{{ b.ref }}</td></tr><tr><th>Name</th><td>{{ b.name }}</td></tr>
+    <tr><th>Tests</th><td>{{ tests|join(', ') }}</td></tr><tr><th>Where</th><td>{{ b.location }}{% if b.address %} — {{ b.address }}{% endif %}</td></tr>
+    <tr><th>When</th><td>{{ b.date }}, {{ b.slot }}</td></tr><tr><th>Status</th><td><span class="badge blue">{{ b.status }}</span></td></tr></table></div>
+  <p style="margin-top:22px"><a class="btn btn-ghost" href="/">Back to home</a> <a class="btn btn-primary" href="/services">Browse tests</a></p>
+</div></section>
+{% endblock %}

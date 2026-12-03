@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Shared report — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs">Shared by a patient</div>
+  <h1>Shared laboratory report</h1><p>A patient has shared this report with you through a private, time-limited link.</p></div></section>
+<section class="section"><div class="container" style="max-width:860px">
+  {% if state != 'active' %}
+    <div class="verdict bad"><div class="big">{{ icon('x-circle') }}</div><div><h2>Link {{ state }}</h2>
+      <p style="margin:0">This share link has been {{ 'withdrawn by the patient' if state == 'revoked' else 'expired' }}. Please ask the patient for a new link.</p></div></div>
+  {% else %}
+    {% set v = result.verdict %}
+    <div class="verdict {{ 'GENUINE' if v == 'GENUINE' else 'bad' }}"><div class="big">{{ icon('check' if v == 'GENUINE' else 'x-circle') }}</div>
+      <div><h2>{{ v }}</h2><p style="margin:0">{{ result.explanation }}</p></div></div>
+    <div class="table-wrap" style="margin-top:22px"><table class="data kv">
+      <tr><th>Report ID</th><td>{{ s.report_id }}</td></tr>
+      {% if reg %}<tr><th>Issued</th><td>{{ reg.issued[:16].replace('T',' ') }} UTC</td></tr><tr><th>Approved by</th><td>{{ reg.signer }}</td></tr>{% endif %}
+      <tr><th>Link valid until</th><td>{{ s.expires_at[:10] }}</td></tr></table></div>
+    <p style="margin-top:22px"><a class="btn btn-primary" href="/s/{{ s.token }}/download">{{ icon('download') }} Download signed PDF</a>
+      <a class="btn btn-ghost" href="/verify/guide">How verification works</a></p>
+    <p class="muted small">Access to this link is recorded and visible to the patient.</p>
+  {% endif %}
+</div></section>
+{% endblock %}

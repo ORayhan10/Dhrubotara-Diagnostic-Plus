@@ -574,3 +574,52 @@ def test_tc22_ca_hierarchy_and_offline_root(lab, evidence):
               "root_usage_log": usage, "root_sha256": keystore.fingerprint(root),
               "issuing_sha256": keystore.fingerprint(issuing)}, ok)
     assert ok
+
+
+# ============================================================ website controls
+def test_tc23_share_links_csrf_local_only_and_tamper_lab(lab, evidence):
+    """Patient share links (create / open / withdraw), CSRF on state-changing forms, IT console local-only,
+    and the public tamper lab producing a forged copy the verifier rejects."""
+    from services import portal
+
+    app = portal.create_app()
+    local = {"REMOTE_ADDR": "127.0.0.1", "wsgi.url_scheme": "https"}
+    remote = {"REMOTE_ADDR": "203.0.113.7", "wsgi.url_scheme": "https"}
+    patient, doctor, outsider = app.test_client(), app.test_client(), app.test_client()
+
+    patient.post("/login", data={"phone": "01700000000"}, environ_base=remote)
+    code = [x for x in logutil.read("sms_outbox") if x["phone"] == "01700000000"][-1]["code"]
+    patient.post("/login", data={"phone": "01700000000", "code": code}, environ_base=remote)
+    page = patient.get("/reports", environ_base=remote).data
+    tok = re.search(rb'name="csrf" value="([^"]+)"', page).group(1).decode()
+    no_csrf = patient.post("/reports/R-1001/share", data={}, environ_base=remote).status_code
+    foreign = patient.post("/reports/R-1002/share", data={"csrf": tok}, environ_base=remote).status_code
+    r = patient.post("/reports/R-1001/share", data={"csrf": tok}, environ_base=remote)
+    share = re.search(r"new=([A-Za-z0-9_-]+)", r.headers["Location"]).group(1)
+    opened = doctor.get(f"/s/{share}", environ_base=remote)
+    genuine = b"GENUINE" in opened.data
+    patient.post(f"/shares/{share}/revoke", data={"csrf": tok}, environ_base=remote)
+    after = doctor.get(f"/s/{share}", environ_base=remote).status_code
+
+    admin_remote = outsider.get("/admin", environ_base=remote).status_code
+    studio_remote = outsider.post("/admin/studio/sign", data={}, environ_base=remote).status_code
+    admin_local = outsider.get("/admin", environ_base=local).status_code
+
+    t2 = re.search(rb'name="csrf" value="([^"]+)"', outsider.get("/tamper-lab", environ_base=remote).data).group(1)
+    tl = outsider.post("/tamper-lab", data={"csrf": t2.decode(), "rid": "R-1003", "attack": "edit", "text": "UNFIT"},
+                       environ_base=remote).data
+    verdicts = re.findall(rb"(?:Original \(as issued\)|Forged copy): ([A-Z ]+)<", tl)
+
+    ok = (no_csrf == 400 and foreign == 403 and r.status_code == 302 and opened.status_code == 200 and genuine
+          and after == 410 and admin_remote == 403 and studio_remote == 403 and admin_local == 200
+          and verdicts == [b"GENUINE", b"MODIFIED"])
+    evidence("TC-23", "CR5, CR8, CR9", "Report disclosure via sharing; CSRF; exposure of the IT console",
+             "Patient creates, opens and withdraws a share link; forms posted without CSRF token; IT console "
+             "opened from a non-local address; forged copy made in the public tamper lab",
+             "Share works only while active (410 after withdrawal); no-CSRF 400; other patient's report 403; "
+             "console 403 remotely; forged copy MODIFIED",
+             {"summary": f"share create {r.status_code}, open {opened.status_code} (GENUINE={genuine}), after "
+                         f"withdraw {after}; no CSRF {no_csrf}; other report {foreign}; /admin remote "
+                         f"{admin_remote}, studio remote {studio_remote}, local {admin_local}; tamper lab "
+                         f"{[v.decode() for v in verdicts]}"}, ok)
+    assert ok

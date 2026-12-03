@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Simulated SMS inbox (lab){% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs">Lab tools</div><h1>Simulated SMS inbox</h1>
+  <p>The lab sends no real SMS. One-time login codes and booking confirmations appear here (head-office network only).</p></div></section>
+<section class="section"><div class="container" style="max-width:860px">
+  <div class="table-wrap"><table class="data"><thead><tr><th>Time (UTC)</th><th>To</th><th>Message</th><th>Code / ref</th></tr></thead><tbody>
+  {% for m in msgs %}<tr><td>{{ m.ts[11:19] }}</td><td>{{ m.phone }}</td><td>{{ 'Your Dhrubotara login code' if m.event == 'otp-sent' else m.note }}</td><td><b class="mono" style="font-size:1.1rem">{{ m.code }}</b></td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No messages yet — request a code on the login page.</td></tr>{% endfor %}</tbody></table></div>
+  <p style="margin-top:16px"><a class="btn btn-ghost btn-sm" href="/lab/sms">Refresh</a> <a class="btn btn-primary btn-sm" href="/login">Back to login</a></p>
+</div></section>
+{% endblock %}

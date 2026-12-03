@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Certificate transparency — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / <a href="/trust">Trust Center</a> / Transparency log</div>
+  <h1>Certificate transparency log</h1><p>Every certificate our issuing CA signs or revokes, in order. Each entry contains the hash of the previous one, so removing or editing any entry breaks the chain.</p></div></section>
+<section class="section"><div class="container">
+  {% include "trust/_nav.html" %}
+  <div class="grid grid-3" style="margin-bottom:24px">
+    <div class="card"><span class="muted">Log integrity</span><h3 style="margin:6px 0 0">{% if problems %}<span class="sev-CRITICAL"><span class="ico-inline">{{ icon('x-circle') }}</span> Broken</span>{% else %}<span class="sev-OK"><span class="ico-inline">{{ icon('check-circle') }}</span> Hash chain verified</span>{% endif %}</h3></div>
+    <div class="card"><span class="muted">Entries</span><h3 style="margin:6px 0 0">{{ total }}</h3></div>
+    <div class="card"><span class="muted">Current head</span><p class="mono small" style="margin:6px 0 0;word-break:break-all">{{ head }}</p></div>
+  </div>
+  {% if problems %}<div class="alert bad">{{ icon('alert') }}<div>{% for p in problems %}{{ p }}<br>{% endfor %}</div></div>{% endif %}
+  <div class="searchbar">{{ icon('search') }}<input class="input" type="search" placeholder="Search by name, serial or profile…" data-filter="#tlog" data-count="#tcount"></div>
+  <p class="muted">Showing <b id="tcount">{{ rows|length }}</b> issuance/revocation entries (refused requests are visible to IT only).</p>
+  <div class="table-wrap"><table class="data" id="tlog"><thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Name</th><th>Profile</th><th>Serial</th><th>Details</th><th>Entry hash</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r.seq }}</td><td>{{ r.ts[:19].replace('T',' ') }}</td>
+    <td>{% if r.event == 'issued' %}<span class="badge ok">issued</span>{% else %}<span class="badge bad">revoked</span>{% endif %}</td>
+    <td>{{ r.name }}</td><td>{{ r.profile }}</td><td class="mono">{{ r.serial[:14] }}…</td>
+    <td>{% if r.event == 'issued' %}until {{ r.not_after }} · {{ r.approvals }} approval(s){% if r.break_glass %} <span class="badge warn">break-glass</span>{% endif %}{% else %}reason: {{ r.reason }}{% endif %}</td>
+    <td class="mono small">{{ r.hash[:12] }}…</td></tr>{% endfor %}
+  </tbody></table></div>
+</div></section>
+{% endblock %}

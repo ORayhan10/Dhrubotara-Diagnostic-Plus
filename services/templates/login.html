@@ -1,17 +1,27 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="card">
-  <h1>Log in</h1>
-  {% if msg %}<p class="muted">{{ msg }}</p>{% endif %}
-  <form method="post">
-    <label>Phone number<br><input type="tel" name="phone" value="{{ phone or '' }}" {% if step == 'code' %}readonly{% endif %} required></label><br>
-    {% if step == 'code' %}
-      <label>6-digit code<br><input type="text" name="code" inputmode="numeric" maxlength="6" required autofocus></label><br>
-      <button>Log in</button>
-    {% else %}
-      <button>Send code</button>
-    {% endif %}
-  </form>
-  <p class="muted">Lab test numbers: 01700000000, 01700000001, 01700000002.</p>
-</div>
+{% extends "base.html" %}{% block title %}Sign in — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="section alt"><div class="container" style="max-width:640px">
+  <div class="card" style="padding:44px">
+    <div class="center"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" style="width:64px;height:64px;margin:0 auto 14px;display:block">
+      <h2>{{ 'Enter your code' if step == 'code' else 'Sign in to Dhrubotara' }}</h2>
+      <p class="muted">Patient result portal · phone number + one-time SMS code (no password to steal)</p></div>
+    {% if msg %}<div class="alert {{ 'bad' if error else 'info' }}">{{ icon('alert' if error else 'mail') }}<div>{{ msg }}</div></div>{% endif %}
+    <form method="post">
+      <label class="field">Mobile number<input class="input" type="tel" name="phone" value="{{ phone or '' }}" {% if step == 'code' %}readonly{% endif %} required autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+      {% if step == 'code' %}
+        <label class="field">6-digit code <span class="hint">valid 5 minutes · 5 attempts</span><input class="input" type="text" name="code" inputmode="numeric" maxlength="6" required autofocus autocomplete="one-time-code"></label>
+        <button class="btn btn-primary btn-block">Sign in securely</button>
+        <p class="small center" style="margin-top:12px"><a href="/login"><u>Use a different number</u></a></p>
+      {% else %}<button class="btn btn-primary btn-block">Send one-time code</button>
+        <p class="small center muted" style="margin-top:12px">New patient? Your account is created when you <a href="/book"><u>book your first test</u></a>.</p>{% endif %}
+    </form>
+    {% if step != 'code' %}
+    <div style="border-top:1px solid var(--line);margin-top:26px;padding-top:22px">
+      <h4 style="font-size:.85rem;letter-spacing:.06em;text-transform:uppercase">Demo accounts (synthetic patients)</h4>
+      <p class="muted small">Pick one to fill in the number. You still need the one-time code.</p>
+      <div class="demo-chips">{% for ph, label in demo %}<a href="/login?phone={{ ph }}">{{ label }}</a>{% endfor %}</div>
+    </div>{% endif %}
+    <div class="alert warn small" style="margin:22px 0 0">{{ icon('alert') }}<div><b>Lab mode:</b> no real SMS is sent{% if is_local %} — open the <a href="/lab/sms" target="_blank"><u>simulated SMS inbox</u></a>{% else %}; codes are written to <code>lab/logs/sms_outbox.jsonl</code>{% endif %}. Dhrubotara staff will never ask you for this code.</div></div>
+  </div>
+</div></section>
 {% endblock %}

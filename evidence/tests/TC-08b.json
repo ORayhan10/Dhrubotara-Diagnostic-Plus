@@ -8,10 +8,10 @@
     "summary": "refused; staff message: \"Head office did not recognise this computer's certificate. Call IT (ext. 101).\"; server log: certificate verify failed: self-signed certificate in certificate chain; records 2->2",
     "server_log": [
       {
-        "ts": "2026-12-03T14:33:20.153+00:00",
+        "ts": "2026-12-03T16:09:21.904+00:00",
         "event": "tls-handshake-refused",
         "service": "upload-api",
-        "peer": "127.0.0.1:14970",
+        "peer": "127.0.0.1:3981",
         "reason": "certificate verify failed: self-signed certificate in certificate chain",
         "ssl_reason": "CERTIFICATE_VERIFY_FAILED"
       }

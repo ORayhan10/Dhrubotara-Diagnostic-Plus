@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}Certificate policy — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / <a href="/trust">Trust Center</a> / Certificate policy</div>
+  <h1>Certificate policy (summary)</h1><p>Version 1.0 · applies to the Dhrubotara Lab Root CA R1 and Issuing CA 1 · policy OID arc <code>{{ P.POLICY_ARC }}</code>. The CA software enforces this policy as code: requests outside it are refused.</p></div></section>
+<section class="section"><div class="container" style="max-width:1000px">
+  {% include "trust/_nav.html" %}
+  <h2>1. Hierarchy</h2>
+  <div class="table-wrap"><table class="data"><thead><tr><th>CA</th><th>Key</th><th>Validity</th><th>Constraints</th><th>Operation</th></tr></thead><tbody>
+    <tr><td><b>Root CA R1</b></td><td>ECDSA P-384, SHA-384</td><td>{{ P.ROOT_VALIDITY_DAYS // 365 }} years</td><td>CA, keyCertSign + cRLSign</td><td>Offline; powered on only to sign the issuing CA and the root CRL (every {{ P.ROOT_CRL_VALIDITY_DAYS }} days); each use logged</td></tr>
+    <tr><td><b>Issuing CA 1</b></td><td>ECDSA P-384, SHA-384</td><td>{{ P.ISSUING_VALIDITY_DAYS // 365 }} years</td><td>pathLen 0; name constraints <code>dhrubotara.test</code> (DNS, e-mail)</td><td>Online; issues end-entity certificates, CRLs (valid {{ P.ISSUING_CRL_VALIDITY_HOURS }} h) and the OCSP responder</td></tr>
+  </tbody></table></div>
+  <h2 style="margin-top:40px">2. Certificate profiles</h2>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Profile</th><th>Purpose</th><th>Keys</th><th>Validity</th><th>Key usage / EKU</th><th>Names allowed</th><th>Approvals</th></tr></thead><tbody>
+  {% for p in profiles %}<tr><td><b>{{ p.name }}</b>{% if not p.requestable %}<br><span class="badge gray">infrastructure</span>{% endif %}</td><td>{{ p.description }}</td><td>{{ p.key_types|join(', ') }}</td><td>{{ p.validity_days }} days</td>
+    <td>{{ 'digitalSignature' if p.digital_signature }}{{ ', nonRepudiation' if p.content_commitment }}<br><span class="muted">{% for e in p.eku %}{{ e._name if e._name != 'Unknown OID' else e.dotted_string }}{{ ', ' if not loop.last }}{% endfor %}</span></td>
+    <td class="mono small">{{ p.name_pattern }}</td><td>{{ p.approvals_required if p.requestable else 'CA operator' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="muted small">Each end-entity certificate carries its profile's policy OID ({{ P.POLICY_ARC }}.1.1 TLS server, .1.2 branch client, .1.3 document signing). A branch-client certificate cannot act as a server, and a server certificate cannot authenticate a branch, because extended key usages are separate.</p>
+  <div class="grid grid-2" style="margin-top:36px">
+    <div class="card"><h3>3. Who may approve issuance</h3><ul class="checklist">
+      <li>{{ icon('check') }} Requests come from a registered requester; the <b>requester can never approve</b> their own request.</li>
+      <li>{{ icon('check') }} Every approval records an <b>out-of-band check</b>: a call-back to the person's pre-registered number or an in-person check.</li>
+      <li>{{ icon('check') }} Document-signing certificates need <b>two</b> independent approvals (lab manager + management).</li>
+      <li>{{ icon('check') }} A registered <b>CA operator</b>, different from the requester, executes approved requests.</li></ul></div>
+    <div class="card"><h3>4. Keys</h3><ul class="checklist">
+      <li>{{ icon('check') }} Keys are generated on the machine that uses them; only certificate requests leave it.</li>
+      <li>{{ icon('check') }} Private keys are stored encrypted and are <b>never exported or released</b> to anyone, for any reason.</li>
+      <li>{{ icon('check') }} Signing keys are personal to each pathologist; they are protected by the pathologist's passphrase.</li></ul></div>
+    <div class="card"><h3>5. Revocation</h3><ul class="checklist">
+      <li>{{ icon('check') }} Revocation follows the same approval rules (two approvals for signing certificates).</li>
+      <li>{{ icon('check') }} CRL re-published immediately and every 6 hours; OCSP answers from the live database.</li>
+      <li>{{ icon('check') }} Our services refuse a revoked branch certificate within {{ P.REVOCATION_SLA_SECONDS }} seconds.</li>
+      <li>{{ icon('check') }} If revocation status cannot be obtained, a signed answer is accepted for at most {{ P.OCSP_RESPONSE_VALIDITY_HOURS }} hours; otherwise connections fail closed.</li></ul></div>
+    <div class="card"><h3>6. Transparency & prohibited uses</h3><ul class="checklist">
+      <li>{{ icon('check') }} Every issuance, revocation and refused request is written to the hash-chained transparency log before a certificate is released.</li>
+      <li>{{ icon('x-circle') }} No certificates for names outside <code>dhrubotara.test</code>.</li>
+      <li>{{ icon('x-circle') }} No certificates for intercepting or inspecting staff or patient traffic.</li></ul></div>
+  </div>
+</div></section>
+{% endblock %}

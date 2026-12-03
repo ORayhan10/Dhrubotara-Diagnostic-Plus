@@ -1,0 +1,26 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Security operations overview{% endblock %}
+{% block admin %}
+<p class="muted">Head-office network only. Read-only view; changes are made with <code>pkictl</code> (see the runbook).</p>
+<div class="kpis">
+  <div class="kpi ok"><span>Valid certificates</span><b>{{ kpi.valid }}</b></div>
+  <div class="kpi {{ 'warn' if kpi.soon else 'ok' }}"><span>Deployed certs expiring ≤ 14 d</span><b>{{ kpi.soon }}</b></div>
+  <div class="kpi"><span>Revoked certificates</span><b>{{ kpi.revoked }}</b></div>
+  <div class="kpi {{ 'bad' if kpi.alerts else 'ok' }}"><span>Alerts (24 h)</span><b>{{ kpi.alerts }}</b></div>
+  <div class="kpi ok"><span>Branch uploads accepted</span><b>{{ kpi.accepted }}</b></div>
+  <div class="kpi {{ 'warn' if kpi.refused else 'ok' }}"><span>Connections refused</span><b>{{ kpi.refused }}</b></div>
+  <div class="kpi"><span>Bookings · active share links</span><b>{{ kpi.bookings }} · {{ kpi.shares }}</b></div>
+  <div class="kpi {{ 'ok' if kpi.log_ok else 'bad' }}"><span>Transparency log</span><b>{{ kpi.log }} {{ '✓' if kpi.log_ok else '✗' }}</b></div>
+</div>
+<div class="grid grid-2">
+  <div class="card"><h3>Services</h3><table class="data">{% for n, p, up in services %}<tr><td><span class="status-dot {{ '' if up else 'down' }}"></span>{{ n }}</td><td class="mono">:{{ p }}</td><td>{{ 'UP' if up else 'DOWN' }}</td></tr>{% endfor %}
+    <tr><td><span class="status-dot {{ '' if crl.fresh else 'down' }}"></span>CRL #{{ crl.number }}</td><td></td><td>next {{ crl.next_update.strftime('%m-%d %H:%M') }}</td></tr></table></div>
+  <div class="card"><h3>Why connections were refused</h3>
+    {% set top = reasons[0][1] if reasons else 1 %}
+    {% for r, n in reasons %}<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:.88rem"><span>{{ r }}</span><b>{{ n }}</b></div><div class="bar"><i style="width:{{ (n / top * 100)|round }}%"></i></div></div>
+    {% else %}<p class="muted">No refused connections yet.</p>{% endfor %}</div>
+</div>
+<div class="card" style="margin-top:24px"><h3>Latest alerts</h3><table class="data"><tbody>
+  {% for a in alerts %}<tr><td class="muted" style="white-space:nowrap">{{ a.ts[:19].replace('T',' ') }}</td><td class="sev-{{ a.severity }}">{{ a.severity }}</td><td>{{ a.source }}</td><td>{{ a.message }}</td></tr>
+  {% else %}<tr><td class="muted">No alerts.</td></tr>{% endfor %}</tbody></table>
+  <a class="link-arrow" href="/admin/alerts" style="margin-top:12px">All alerts {{ icon('arrow') }}</a></div>
+{% endblock %}

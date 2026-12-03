@@ -1,0 +1,7 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Alerts{% endblock %}
+{% block admin %}
+<p class="muted">Expiry monitor, transparency monitor (EX4), registration authority (social-engineering) and scheduler alerts. In production these would page the two IT officers.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Time (UTC)</th><th>Severity</th><th>Source</th><th>Message</th></tr></thead><tbody>
+{% for a in alerts %}<tr><td class="muted" style="white-space:nowrap">{{ a.ts[:19].replace('T',' ') }}</td><td class="sev-{{ a.severity }}">{{ a.severity }}</td><td>{{ a.source }}</td><td>{{ a.message }}</td></tr>
+{% else %}<tr><td class="muted">No alerts.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

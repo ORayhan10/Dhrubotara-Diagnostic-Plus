@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Connection log — branch upload API{% endblock %}
+{% block admin %}
+<p class="muted">Accepted uploads and every refused TLS handshake or request, with the reason (mutual TLS, revocation, profile and registry checks).</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Branch / subject</th><th>Reason / detail</th><th>TLS</th></tr></thead><tbody>
+{% for e in rows %}<tr><td class="muted" style="white-space:nowrap">{{ e.ts[11:23] }}</td>
+  <td>{% if e.event == 'upload-accepted' %}<span class="badge ok">accepted</span>{% elif e.event == 'tls-handshake-refused' %}<span class="badge bad">handshake refused</span>{% else %}<span class="badge warn">{{ e.event }}</span>{% endif %}</td>
+  <td class="small">{{ e.branch or (e.subject or '')[:60] or e.peer }}</td><td class="small">{{ e.reason or e.detail or e.sample_id }}</td><td>{{ e.tls or '' }}</td></tr>
+{% else %}<tr><td class="muted">No activity yet.</td></tr>{% endfor %}</tbody></table></div>
+{% if portal_tls %}<h2 style="font-size:1.3rem;margin-top:30px">Portal: refused handshakes</h2>
+<div class="table-wrap"><table class="data"><tbody>{% for e in portal_tls %}<tr><td class="muted">{{ e.ts[11:23] }}</td><td>{{ e.peer }}</td><td>{{ e.reason }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

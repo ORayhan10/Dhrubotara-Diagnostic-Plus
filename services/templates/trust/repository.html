@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}PKI repository — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / <a href="/trust">Trust Center</a> / PKI repository</div>
+  <h1>PKI repository</h1><p>Our CA certificates, revocation lists and service addresses. Relying parties use these to validate our certificates and signatures.</p></div></section>
+<section class="section"><div class="container">
+  {% include "trust/_nav.html" %}
+  <div class="grid grid-2">
+  {% for title, c, file in [('Root CA (offline)', root, 'root.cert.pem'), ('Issuing CA 1 (online)', issuing, 'issuing.cert.pem')] %}
+    <div class="card"><div class="icon-tile {{ 'teal' if loop.index == 2 }}">{{ icon('key') }}</div><h3>{{ title }}</h3>
+      <div class="table-wrap"><table class="data kv">
+        <tr><th>Subject</th><td>{{ c.subject }}</td></tr><tr><th>Key</th><td>{{ c.key }}</td></tr>
+        <tr><th>Valid</th><td>{{ c.not_before }} → {{ c.not_after }}</td></tr><tr><th>Serial</th><td class="mono">{{ c.serial[:24] }}…</td></tr>
+        <tr><th>SHA-256</th><td class="mono" style="word-break:break-all">{{ c.sha256 }}</td></tr></table></div>
+      <a class="btn btn-ghost btn-sm" style="margin-top:14px" href="/pki/{{ file }}">{{ icon('download') }} Download {{ file }}</a></div>
+  {% endfor %}
+  </div>
+  <div class="card" style="margin-top:24px"><h3>Revocation services</h3>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Service</th><th>Address</th><th>Status</th><th></th></tr></thead><tbody>
+      <tr><td>Issuing-CA CRL</td><td class="mono">{{ crl_url }}</td><td><span class="badge {{ 'ok' if crl.fresh else 'bad' }}">#{{ crl.number }} · {{ crl.revoked }} revoked · next {{ crl.next_update.strftime('%Y-%m-%d %H:%M') }}</span></td><td><a class="btn btn-ghost btn-sm" href="/pki/issuing.crl">Download</a></td></tr>
+      <tr><td>Root CRL</td><td class="mono">…/crl/root.crl</td><td><span class="badge gray">signed offline twice a year</span></td><td><a class="btn btn-ghost btn-sm" href="/pki/root.crl">Download</a></td></tr>
+      <tr><td>OCSP responder</td><td class="mono">{{ ocsp }}</td><td><span class="badge blue">live · responses valid 4 h</span></td><td></td></tr>
+      <tr><td>Full chain</td><td class="mono">chain.pem</td><td></td><td><a class="btn btn-ghost btn-sm" href="/pki/chain.pem">Download</a></td></tr>
+    </tbody></table></div></div>
+  <div class="alert warn" style="margin-top:24px">{{ icon('alert') }}<div>Lab safety: install this root certificate <b>only</b> in the trust store of a lab client (e.g. a separate browser profile), never in your everyday browser or operating system.</div></div>
+</div></section>
+{% endblock %}

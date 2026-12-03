@@ -20,7 +20,12 @@ Windows/Linux/macOS machine with Python only (no Docker or VMs needed).
 | CR13 AI-impersonation controls: no action on request alone, separation of roles, out-of-band call-back, dual approval, key release impossible, alerts | `pki/ra.py` |
 | **EX4** Issuance transparency log (hash-chained, append-only) + policy monitor with alerts | `pki/translog.py`, `pkictl monitor` |
 | **EX6** Revocation under branch conditions: link simulator, client-OCSP vs OCSP-stapling measurements | `tools/linksim.py`, `tools/measure_revocation.py` |
-| CR12 26 automated tests (TC-01 … TC-22) with evidence files + SHA-256 index | `tests/`, `evidence/` |
+| CR12 27 automated tests (TC-01 … TC-23) with evidence files + SHA-256 index | `tests/`, `evidence/` |
+| Website (patient portal + public site): monochrome design, self-hosted Inter + Plus Jakarta Sans fonts, live security status bar, report-ID lookup with QR deep links, patient console with live signature status, 7-day share links, booking, contact form, strict CSP + CSRF | `services/portal.py`, `services/templates/`, `services/static/` |
+| PKI & SOC page (`/trust`): CA hierarchy, certificate inventory, expiry warnings, mTLS/revocation stats, AI-impersonation audit, test matrix — read live from the lab | portal `/trust` |
+| Tamper lab (`/tamper-lab`): three real forgery attacks on signed PDFs checked by the production verifier + in-browser SHA-256 playground | portal `/tamper-lab` |
+| Evidence gallery (`/evidence`), doctor batch verifier (`/verify/batch`) | portal |
+| IT console (localhost only, `/admin`): overview, certificates, alerts, RA queue, connection log, transparency monitor, bookings & messages, **pathologist signing studio** (sign a new report end to end), security docs CR1/CR2/CR3/CR10/CR11/A6 | portal `/admin`, `services/content.py` |
 
 ## Quick start
 
@@ -54,7 +59,9 @@ python pkictl.py -h                          # operator commands (see docs/RUNBO
 2. Use a **separate Firefox profile** as the "lab client VM" (`firefox -P` → new profile) and import
    `lab/public/root.cert.pem` into *that profile only* (Settings → Certificates → Authorities).
 3. Open `https://portal.dhrubotara.test:8443/`. Test phone numbers: `01700000000`–`01700000002`;
-   the one-time code appears in `lab/logs/sms_outbox.jsonl`.
+   the one-time code appears in `lab/logs/sms_outbox.jsonl` (or at `/lab/sms` when browsing from this PC).
+   Useful pages: `/trust` (PKI & SOC), `/tamper-lab`, `/evidence`, `/verify/batch`, and from this PC only
+   `/admin` (IT console) and `/admin/studio` (sign a new report as a pathologist).
 4. Delete the profile at the end of the semester.
 
 ## Lab map ("machines")

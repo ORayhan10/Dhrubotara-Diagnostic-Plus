@@ -8,7 +8,7 @@
     "summary": "HIGH: ['validity 825 d exceeds 90 d for tls-server', 'issued without an RA request', 'only 0 independent approval(s), 1 required', 'break-glass issuance (policy checks bypassed)']; CRITICAL: transparency log integrity failure: entry 3: entry_hash mismatch (entry content altered)",
     "alerts": [
       "break-glass issuance for 'payments.dhrubotara.test' (tls-server)",
-      "out-of-policy issuance serial 45ead8072e17effe7d2ad6f9b8abd8c3b7aede71 (CN=payments.dhrubotara.test,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD)",
+      "out-of-policy issuance serial 41208e9b599b1890ef374aa41072a9bf712bf20b (CN=payments.dhrubotara.test,O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD)",
       "transparency log integrity failure: entry 3: entry_hash mismatch (entry content altered)"
     ]
   },

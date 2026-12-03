@@ -1,0 +1,12 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Certificates & expiry{% endblock %}
+{% block admin %}
+<p class="muted">Expiry thresholds: 30 days INFO (plan renewal) · 14 days WARNING · 7 days / expired CRITICAL. Deployed files are what servers and branch PCs actually present.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Severity</th><th>Days left</th><th>Name</th><th>Source</th><th>Serial</th><th>Status</th></tr></thead><tbody>
+{% for i in items %}<tr><td class="sev-{{ i.severity }}">{{ i.severity }}</td><td>{{ i.days_left }}</td><td>{{ i.name }}</td><td class="small">{{ i.file or 'CA database' }}</td><td class="mono">{{ i.serial[:12] }}…</td><td>{{ i.status }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2 style="font-size:1.3rem;margin-top:32px">CA database</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Serial</th><th>Name</th><th>Profile</th><th>Not after</th><th>Status</th><th>Request</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="mono">{{ r.serial[:14] }}…</td><td>{{ r.name }}</td><td>{{ r.profile }}</td><td>{{ r.not_after[:10] }}</td>
+  <td>{% if r.status == 'revoked' %}<span class="badge bad">revoked · {{ r.revocation_reason }}</span>{% else %}<span class="badge ok">valid</span>{% endif %}{% if r.break_glass %} <span class="badge warn">break-glass</span>{% endif %}</td><td>{{ '#' ~ r.request_id if r.request_id else '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

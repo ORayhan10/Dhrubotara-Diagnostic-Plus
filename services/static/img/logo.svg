@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Dhrubotara Diagnostics">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1769d1"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs>
+  <path d="M24 42S6 31.5 6 18.5C6 12.7 10.5 8 16.1 8c3.4 0 6.3 1.8 7.9 4.4C25.6 9.8 28.5 8 31.9 8 37.5 8 42 12.7 42 18.5 42 31.5 24 42 24 42z" fill="url(#g)"/>
+  <path d="M16.5 24.5l5 5 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

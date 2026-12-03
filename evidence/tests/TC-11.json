@@ -5,7 +5,7 @@
   "description": "Client offers only TLS 1.0 / 1.1 (and 1.2 to the portal)",
   "expected": "Connection refused; no session; refusal logged",
   "observed": {
-    "summary": "portal TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.2: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.2: refused ([WinError 10054] An existing connection was forcibly closed by the remote host)",
+    "summary": "portal TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); portal TLSv1.2: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.0: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.1: refused (TLSV1_ALERT_PROTOCOL_VERSION); upload TLSv1.2: refused (SSLV3_ALERT_HANDSHAKE_FAILURE)",
     "server_log_reasons": [
       "protocol version below policy (downgrade attempt refused)",
       "protocol version below policy (downgrade attempt refused)",

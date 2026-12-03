@@ -1,0 +1,12 @@
+{% extends "admin/_layout.html" %}{% block page_title %}{{ title }}{% endblock %}
+{% block admin %}
+<p class="muted">{{ intro }}</p>
+<div class="searchbar">{{ icon('search') }}<input class="input" type="search" placeholder="Filter…" data-filter="#doc" data-count="#dcount"></div>
+<p class="muted small"><b id="dcount">{{ rows|length }}</b> rows</p>
+<div class="table-wrap"><table class="data" id="doc"><thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in r %}<td>{% if c is string or c is number %}{{ c }}{% else %}<span class="{{ c[1] }}">{{ c[0] }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+{% if conflicts %}<h2 style="font-size:1.2rem;margin-top:30px">Named conflicts</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Conflict</th><th>Tension</th><th>Resolution</th></tr></thead><tbody>
+{% for a, b, c in conflicts %}<tr><td><b>{{ a }}</b></td><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

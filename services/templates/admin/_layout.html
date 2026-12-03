@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ self.page_title() }} — IT console{% endblock %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="admin-side">
+    <h5>Operations</h5>
+    {% for href, ic, label in [('/admin','grid','Overview'),('/admin/certificates','key','Certificates & expiry'),('/admin/alerts','bell','Alerts'),('/admin/requests','inbox','RA requests'),('/admin/connections','activity','Connection log'),('/admin/transparency','eye','Transparency monitor'),('/admin/bookings','calendar','Bookings, shares & messages'),('/admin/studio','pen','Pathologist studio')] %}
+      <a href="{{ href }}" class="{{ 'active' if path == href }}">{{ icon(ic) }} {{ label }}</a>{% endfor %}
+    <h5>Security documentation</h5>
+    {% for href, ic, label in [('/admin/security/architecture','layers','Architecture & data flows'),('/admin/security/assets','server','Asset inventory (A1)'),('/admin/security/stakeholders','users','Stakeholders (A2)'),('/admin/security/threats','alert','Threats & risks (A3)'),('/admin/security/decisions','book','Design decisions (A4)'),('/admin/security/standards','file','Standards gaps (A5)'),('/admin/security/interactions','link','Interaction matrix (A6)')] %}
+      <a href="{{ href }}" class="{{ 'active' if path == href }}">{{ icon(ic) }} {{ label }}</a>{% endfor %}
+    <h5>Lab</h5><a href="/lab/sms">{{ icon('mail') }} SMS inbox</a><a href="/">{{ icon('home') }} Public website</a>
+  </aside>
+  <main class="admin-main">
+    <h1>{% block page_title %}{% endblock %}</h1>
+    {% block admin %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

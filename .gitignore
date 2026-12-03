@@ -7,3 +7,7 @@ lab/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# design references / screenshots (not part of the project)
+fixes_from_me/
+Hospital Website Design*.jpg

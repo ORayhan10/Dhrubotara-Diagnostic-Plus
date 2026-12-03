@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Locations — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / Locations</div>
+  <h1>Our centres</h1><p>Samples collected at our branches reach the central laboratory over encrypted, certificate-authenticated connections.</p></div></section>
+<section class="section"><div class="container"><div class="grid grid-2">
+  {% for l in locations %}<div class="card hover" style="display:flex;gap:20px">
+    <div class="icon-tile dark" style="flex:none">{{ icon('pin') }}</div>
+    <div><span class="badge dark">{{ l.kind }}</span><h3 style="margin-top:10px">{{ l.name }}</h3>
+      <p class="muted" style="margin-bottom:10px">{{ l.addr }}, {{ l.area }}, Dhaka</p>
+      <p class="hours"><span class="ico-inline">{{ icon('clock') }}</span><span><b>Opening hours</b><br>{{ l.hours }}</span></p>
+      <p class="hours"><span class="ico-inline">{{ icon('lock') }}</span><span><b>{{ 'Central laboratory & PKI zone' if l.kind == 'Head office' else 'Own branch certificate (mutual TLS)' }}</b><br>{{ 'Receives all branch uploads; issuing CA and repository on site' if l.kind == 'Head office' else 'Uploads to head office are authenticated per device' }}</span></p>
+      <a class="link-arrow" style="margin-top:12px" href="/book?location={{ l.name|urlencode }}">Book at this centre {{ icon('arrow') }}</a></div>
+  </div>{% endfor %}
+</div>
+<div class="card" style="margin-top:28px;display:flex;gap:20px;align-items:center">
+  <div class="icon-tile" style="flex:none;margin:0">{{ icon('home') }}</div>
+  <div style="flex:1"><h3>Home sample collection</h3><p class="muted" style="margin:0">A trained phlebotomist visits you at the chosen time slot anywhere in Dhaka city.</p></div>
+  <a class="btn btn-primary" href="/book?location=Home+sample+collection">Book home collection</a></div>
+</div></section>
+{% endblock %}

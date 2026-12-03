@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Security architecture & data flows (CR1){% endblock %}
+{% block admin %}
+<p class="muted">Trust boundaries (red dashed), data flows F1–F9 and where private keys live. Every place a key or certificate is used is marked.</p>
+<div class="diagram"><img src="{{ url_for('static', filename='img/architecture.svg') }}" alt="Security architecture diagram"></div>
+<div class="grid grid-2" style="margin-top:24px">
+  <div><h2 style="font-size:1.2rem">Real system → lab replica</h2><div class="table-wrap"><table class="data"><thead><tr><th>Real component</th><th>Lab component</th><th>Boundary</th></tr></thead><tbody>
+    {% for a, b, c in components %}<tr><td>{{ a }}</td><td class="small">{{ b }}</td><td class="small">{{ c }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div><h2 style="font-size:1.2rem">Data flows</h2><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Flow</th><th>Data</th><th>Protection</th></tr></thead><tbody>
+    {% for i, f, d, p in flows %}<tr><td><b>{{ i }}</b></td><td>{{ f }}</td><td class="small">{{ d }}</td><td class="small">{{ p }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

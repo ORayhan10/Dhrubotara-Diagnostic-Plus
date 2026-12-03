@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Tests & Packages — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / Tests & Packages</div>
+  <h1>Tests & health packages</h1><p>Search our catalogue of {{ tests|length }} common tests. All results are reported as digitally signed PDFs.</p></div></section>
+<section class="section"><div class="container">
+  <div class="searchbar">{{ icon('search') }}<input class="input" type="search" placeholder="Search tests, e.g. glucose, thyroid, dengue…" data-filter="#tests" data-count="#count"></div>
+  <div class="chips"><button class="chip active" data-cat="all">All</button>{% for c in cats %}<button class="chip" data-cat="{{ c }}">{{ c }}</button>{% endfor %}</div>
+  <p class="muted">Showing <b id="count">{{ tests|length }}</b> tests</p>
+  <div class="table-wrap"><table class="data" id="tests">
+    <thead><tr><th>Test</th><th>Department</th><th>Sample</th><th>Turnaround</th><th>Preparation</th><th style="text-align:right">Price (BDT)</th><th></th></tr></thead>
+    <tbody>{% for name, cat, sample, tat, price, fasting in tests %}
+      <tr data-cat="{{ cat }}"><td><b>{{ name }}</b></td><td>{{ cat }}</td><td>{{ sample }}</td><td>{{ tat }}</td>
+        <td>{% if fasting %}<span class="badge warn">8–10 h fasting</span>{% else %}<span class="badge gray">None</span>{% endif %}</td>
+        <td style="text-align:right">৳{{ "{:,}".format(price) }}</td><td><a class="btn btn-ghost btn-sm" href="/book?test={{ name|urlencode }}">Book</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  <p class="muted" style="margin-top:12px">Illustrative prices for this fictional lab.</p>
+</div></section>
+<section class="section alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">Packages</span><h2>Save with a health package</h2></div>
+  <div class="grid grid-3">{% for p in packages %}<div class="card price-card {{ 'featured' if p.featured }}">{% if p.featured %}<span class="ribbon">Most booked by employers</span>{% endif %}
+    <h3>{{ p.name }}</h3><div class="price">৳{{ "{:,}".format(p.price) }} <small>/ person</small></div>
+    <ul>{% for i in p['items'] %}<li>{{ icon('check') }} {{ i }}</li>{% endfor %}</ul>
+    <a class="btn {{ 'btn-primary' if p.featured else 'btn-ghost' }} btn-block" href="/book?package={{ p.name|urlencode }}">Book this package</a></div>{% endfor %}</div>
+</div></section>
+{% endblock %}

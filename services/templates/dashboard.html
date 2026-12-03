@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% block title %}Patient console — {{ org.name }}{% endblock %}
+{% block body %}
+<div class="console">
+  <aside class="console-side">
+    <div class="who"><div class="avatar sq">{{ patient.name.split()[-1][0] }}</div><h3>{{ patient.name }}</h3>
+      <span class="badge dark">PATIENT</span><p class="muted small" style="margin:10px 0 0">Patient ID {{ patient.patient_id }} · {{ phone[:3] }}•••••{{ phone[-3:] }}</p></div>
+    <nav>
+      <a class="active" href="/reports">{{ icon('grid') }} Dashboard overview</a>
+      <a href="#reports">{{ icon('file') }} My lab reports</a>
+      <a href="/verify">{{ icon('search') }} Verify any report</a>
+      <a href="/book">{{ icon('calendar') }} Book a new test</a>
+      <a href="/evidence">{{ icon('image') }} Evidence gallery</a>
+      <a class="out" href="/logout">{{ icon('logout') }} Sign out</a>
+    </nav>
+  </aside>
+  <main class="console-main">
+    <div class="console-head"><div><h1>Patient console</h1><p class="muted" style="margin:0">Authenticated as <b>{{ patient.name }}</b> with a one-time SMS code. Session expires after 15 minutes.</p></div>
+      <span class="session-tag">Session encrypted ({{ (tls_version or 'TLS').replace('v', ' ') }})</span></div>
+    {% set genuine = integrity.values()|select('equalto', 'GENUINE')|list|length %}
+    <div class="stat-cards">
+      <div class="stat-card"><small>Total investigations</small><b>{{ patient.reports|length }}</b><span>All-time tests reported</span></div>
+      <div class="stat-card"><small>Approved &amp; signed</small><b>{{ patient.reports|length }}</b><span>Signed by a consultant pathologist</span></div>
+      <div class="stat-card"><small>Digital signature status</small><b class="{{ 'ok' if genuine == patient.reports|length else 'bad' }}">{{ 'PAdES verified' if genuine == patient.reports|length else (patient.reports|length - genuine) ~ ' need attention' }}</b><span>Checked now · SHA-256 integrity</span></div>
+      <div class="stat-card"><small>Active share links</small><b>{{ active_shares }}</b><span>Expire after 7 days</span></div>
+    </div>
+    {% if new_share %}<div class="alert ok" style="margin-top:26px">{{ icon('check-circle') }}<div><b>Share link created.</b> Send it to your doctor; it works for 7 days and you can withdraw it below.<br>
+      <code>{{ url_for('shared', token=new_share, _external=True) }}</code> <button class="btn btn-ghost btn-sm" data-copy="{{ url_for('shared', token=new_share, _external=True) }}">Copy</button></div></div>{% endif %}
+    <div class="row-head" id="reports"><h2>My clinical reports &amp; test results</h2><input class="input" type="search" placeholder="Filter my reports…" data-filter="#my-reports"></div>
+    <div class="table-wrap"><table class="data" id="my-reports"><thead><tr><th>Report ID</th><th>Test name</th><th>Date</th><th>Result summary</th><th>Pathologist</th><th>Integrity</th><th>Actions</th></tr></thead><tbody>
+    {% for rid in patient.reports|reverse %}{% set d = (patient.details or {}).get(rid, {}) %}{% set v = integrity.get(rid) %}
+      <tr id="{{ rid }}"><td class="mono"><b>{{ rid }}</b></td><td><b>{{ d.panel or 'Laboratory report' }}</b></td><td>{{ d.date or '' }}</td><td>{{ d.conclusion or '—' }}</td>
+        <td class="small">{{ (d.pathologist or '').split(',')[0] }}</td>
+        <td><span class="badge {{ 'ok' if v == 'GENUINE' else 'bad' }}">{{ 'VERIFIED OK' if v == 'GENUINE' else v }}</span></td>
+        <td style="white-space:nowrap"><a class="btn btn-ghost btn-sm" href="/reports/{{ rid }}.pdf">PDF</a>
+          <a class="btn btn-outline btn-sm" href="/verify?id={{ rid }}">Verify</a>
+          <form class="inline-form" method="post" action="/reports/{{ rid }}/share"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm" title="Create a 7-day link for your doctor">{{ icon('share') }} Share</button></form></td></tr>
+    {% endfor %}</tbody></table></div>
+
+    {% if shares %}<div class="row-head"><h2>Share links</h2><span class="muted">You can see how often each link was opened and withdraw it at any time.</span></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Report</th><th>Link</th><th>Created</th><th>Expires</th><th>Opened</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for rid, lst in shares.items() %}{% for s in lst %}<tr><td class="mono">{{ rid }}</td><td><code>…/s/{{ s.token[:8] }}…</code> <button class="btn btn-ghost btn-sm" data-copy="{{ s.url }}">Copy</button></td>
+      <td>{{ s.created_at[:16].replace('T',' ') }}</td><td>{{ s.expires_at[:10] }}</td><td>{{ s.views }}×</td>
+      <td><span class="badge {{ 'ok' if s.state == 'active' else 'gray' }}">{{ s.state }}</span></td>
+      <td>{% if s.state == 'active' %}<form method="post" action="/shares/{{ s.token }}/revoke"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm">Withdraw</button></form>{% endif %}</td></tr>{% endfor %}{% endfor %}
+    </tbody></table></div>{% endif %}
+    <div class="alert info" style="margin-top:28px">{{ icon('shield') }}<div>Anyone you send a report to can check it is genuine on the <a href="/verify">Verify page</a> or by scanning the QR code printed on the PDF. If a report ever shows anything other than “VERIFIED OK”, please call {{ org.hotline }}.</div></div>
+  </main>
+</div>
+{% endblock %}

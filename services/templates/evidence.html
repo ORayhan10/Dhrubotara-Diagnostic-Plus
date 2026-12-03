@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Evidence gallery — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head dark"><div class="container flex">
+  <div><div class="crumbs"><a href="/">Home</a> / Evidence</div><span class="eyebrow">A7 · automated test evidence</span>
+    <h1>Test <em style="color:#7fb6ff">evidence</em></h1><p>Every test case (TC-01 – TC-23) records what was attempted, what was expected and what actually happened. Each record is stored as JSON with its SHA-256 fingerprint so the evidence cannot be quietly edited.</p></div>
+  <a class="btn btn-light" href="/trust#tests">Test case matrix {{ icon('arrow') }}</a>
+</div></section>
+<section class="section"><div class="container">
+  <div class="stat-cards" style="margin-bottom:34px">
+    <div class="stat-card"><small>Test records</small><b>{{ items|length }}</b><span>evidence/tests/*.json</span></div>
+    <div class="stat-card"><small>Passed</small><b class="{{ 'ok' if passed == items|length else 'bad' }}">{{ passed }} / {{ items|length }}</b><span>as recorded by pytest</span></div>
+    <div class="stat-card"><small>Requirements covered</small><b>{{ reqs|length }}</b><span>{{ reqs|join(', ') }}</span></div>
+    <div class="stat-card"><small>Last run</small><b style="font-size:1.25rem">{{ items[0].modified if items else '—' }}</b><span>python -m pytest -q</span></div>
+  </div>
+  <div class="searchbar">{{ icon('search') }}<input class="input" type="search" placeholder="Filter by test, requirement, threat or result…" data-filter-cards="#ev-grid" data-count="#ev-count"></div>
+  <div class="chips">{% for r in ['all'] + reqs %}<button type="button" class="chip {{ 'active' if r == 'all' }}" data-req="{{ r }}">{{ 'All requirements' if r == 'all' else r }}</button>{% endfor %}</div>
+  <p class="muted small"><b id="ev-count">{{ items|length }}</b> records shown</p>
+  <div class="grid grid-3" id="ev-grid">
+  {% for t in items %}<div class="card ev-card" id="{{ t.id }}" data-reqs="{{ t.requirement }}">
+    <div class="ev-id"><b>{{ t.id }}{% if t.eid %} · {{ t.eid }}{% endif %}</b><span class="badge {{ 'ok' if t.passed else 'bad' }}">{{ 'PASS' if t.passed else 'FAIL' }}</span></div>
+    <span class="small muted">{{ t.requirement }}{% if t.threat and t.threat != '-' %} · {{ t.threat }}{% endif %}</span>
+    <h3 style="font-size:1rem;margin-top:10px">{{ t.description }}</h3>
+    <p><b>Expected:</b> {{ t.expected }}<br><b>Observed:</b> {{ t.summary[:420] }}{% if t.summary|length > 420 %}…{% endif %}</p>
+    <div class="hashbox">sha256 {{ t.sha256 }}</div>
+    <p class="small" style="margin:12px 0 0"><a class="link-arrow" href="/evidence/{{ t.file }}">Raw JSON {{ icon('arrow') }}</a></p>
+  </div>{% endfor %}
+  </div>
+
+  {% if ex6 %}<div class="row-head"><h2>EX6 — OCSP stapling and link quality</h2><span class="muted">{{ ex6.meta.runs_per_cell }} runs per cell · generated {{ ex6.meta.generated[:16].replace('T',' ') }}</span></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Link condition</th><th>Client OCSP (cold)</th><th>Client OCSP (cached)</th><th>openssl, no status</th><th>openssl, stapled</th></tr></thead><tbody>
+  {% for r in ex6.results %}<tr><td><b>{{ r.condition }}</b><br><span class="small muted">TLS +{{ r.tls_latency }} ms · OCSP +{{ r.ocsp_latency }} ms · responder {{ r.ocsp_mode }}</span></td>
+    {% for k in ['A_client_ocsp_cold', 'A_client_ocsp_warm_cache', 'B_no_status_baseline', 'B_stapled'] %}{% set c = r.get(k) %}
+    <td>{% if c %}<b>{{ c.timing.median_ms }} ms</b><br><span class="small muted">{{ c.outcomes|join('; ') }}</span>{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div><p class="muted small" style="margin-top:10px">{{ ex6.meta.note }}</p>{% endif %}
+
+  <div class="row-head"><h2>Evidence files</h2></div>
+  <div class="grid grid-4">{% for f in files %}<a class="card hover" href="/evidence/{{ f }}"><div class="icon-tile">{{ icon('file') }}</div><h3 style="font-size:1rem">{{ f }}</h3><span class="link-arrow">Open {{ icon('arrow') }}</span></a>{% endfor %}</div>
+</div></section>
+{% endblock %}

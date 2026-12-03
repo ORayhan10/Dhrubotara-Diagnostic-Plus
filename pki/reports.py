@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import hashlib
 import io
+import json
 import warnings
 from pathlib import Path
 
@@ -59,7 +61,7 @@ def generate_report_pdf(report: dict, out_path: Path) -> Path:
     c.drawString(20 * mm, y, "Central Laboratory, Dhaka  |  SYNTHETIC DATA - NOT A REAL MEDICAL REPORT")
     y -= 12 * mm
     c.setFont("Helvetica-Bold", 12)
-    c.drawString(20 * mm, y, f"Report ID: {report['report_id']}")
+    c.drawString(20 * mm, y, f"Report ID: {report['report_id']}   |   {report.get('panel', '')}")
     y -= 7 * mm
     c.setFont("Helvetica", 11)
     for label in ("patient_name", "patient_id", "age_sex", "referred_by", "sample_id", "collected", "reported"):
@@ -86,10 +88,54 @@ def generate_report_pdf(report: dict, out_path: Path) -> Path:
     y -= 6 * mm
     c.drawString(20 * mm, y, "This report carries a digital signature. To check it is genuine, open")
     y -= 5 * mm
-    c.drawString(20 * mm, y, f"https://{settings.PORTAL_HOST}/verify  (see the one-page verification guide).")
+    c.drawString(20 * mm, y, f"https://{settings.PORTAL_HOST}/verify  or scan the QR code.")
+    # QR code -> verify page for this report ID (deep link)
+    from reportlab.graphics import renderPDF
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from reportlab.graphics.shapes import Drawing
+
+    qr = QrCodeWidget(verify_url(report["report_id"]))
+    b = qr.getBounds()
+    size = 32 * mm
+    d = Drawing(size, size, transform=[size / (b[2] - b[0]), 0, 0, size / (b[3] - b[1]), 0, 0])
+    d.add(qr)
+    renderPDF.draw(d, c, w - 20 * mm - size, 22 * mm)
+    c.setFont("Helvetica", 7)
+    c.drawString(w - 20 * mm - size, 19 * mm, "Scan to verify this report")
     c.showPage()
     c.save()
     return out_path
+
+
+def verify_url(report_id: str) -> str:
+    return f"https://{settings.PORTAL_HOST}:{settings.port('PORTAL')}/verify?id={report_id}"
+
+
+# --------------------------------------------------- issued-report register
+def _registry_path() -> Path:
+    return settings.lab().head_office / "report_registry.json"
+
+
+def registry() -> dict:
+    p = _registry_path()
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def register(report: dict, signed_pdf: Path, signer_name: str) -> dict:
+    """Record the SHA-256 of every issued signed report (second, independent check)."""
+    reg = registry()
+    entry = {"report_id": report["report_id"], "sha256": hashlib.sha256(signed_pdf.read_bytes()).hexdigest(),
+             "issued": logutil.now_iso(), "signer": signer_name, "conclusion_type": report.get("panel", "Laboratory"),
+             "patient_ref": report["patient_id"][:3] + "-****"}
+    reg[report["report_id"]] = entry
+    _registry_path().parent.mkdir(parents=True, exist_ok=True)
+    _registry_path().write_text(json.dumps(reg, indent=2))
+    return entry
+
+
+def lookup_hash(pdf_bytes: bytes) -> dict | None:
+    h = hashlib.sha256(pdf_bytes).hexdigest()
+    return next((e for e in registry().values() if e["sha256"] == h), None)
 
 
 # ---------------------------------------------------------------- signing
@@ -231,12 +277,26 @@ def tamper_bytes(pdf_bytes: bytes, old: bytes, new: bytes) -> bytes:
     return pdf_bytes.replace(old, new, 1)
 
 
-def synthetic_report(report_id: str, pathologist: str, conclusion: str = "NORMAL") -> dict:
-    today = dt.date.today().isoformat()
+PANELS = {
+    "General Health Screen": [("Haemoglobin", "13.1 g/dL", "12.0-15.5"), ("HBsAg", "Negative", "Negative"),
+                              ("Fasting glucose", "5.1 mmol/L", "3.9-5.5")],
+    "Complete Blood Count": [("Haemoglobin", "14.2 g/dL", "13.0-17.0"), ("WBC count", "7.4 x10^9/L", "4.0-11.0"),
+                             ("Platelets", "245 x10^9/L", "150-410"), ("ESR", "12 mm/1st hr", "0-15")],
+    "Pre-Employment Medical": [("Blood group", "B Rh(D) positive", "-"), ("HBsAg", "Negative", "Negative"),
+                               ("Anti-HCV", "Negative", "Negative"), ("Urine routine", "Normal", "Normal")],
+    "Lipid Profile": [("Total cholesterol", "4.9 mmol/L", "< 5.2"), ("LDL cholesterol", "3.0 mmol/L", "< 3.4"),
+                      ("HDL cholesterol", "1.3 mmol/L", "> 1.0"), ("Triglycerides", "1.6 mmol/L", "< 1.7")],
+    "Thyroid Profile": [("TSH", "2.1 mIU/L", "0.4-4.0"), ("Free T4", "15.2 pmol/L", "12-22")],
+}
+
+
+def synthetic_report(report_id: str, pathologist: str, conclusion: str = "NORMAL", *, panel: str = "General Health Screen",
+                     patient_name: str = "Synthetic Patient 0042", patient_id: str = "SYN-0042",
+                     age_sex: str = "34 / F", days_ago: int = 0) -> dict:
+    day = (dt.date.today() - dt.timedelta(days=days_ago)).isoformat()
     return {
-        "report_id": report_id, "patient_name": "Synthetic Patient 0042", "patient_id": "SYN-0042",
-        "age_sex": "34 / F", "referred_by": "Dr. Synthetic Referrer (lab)", "sample_id": "S-" + report_id,
-        "collected": today, "reported": today, "pathologist": pathologist, "conclusion": conclusion,
-        "results": [("Haemoglobin", "13.1 g/dL", "12.0-15.5"), ("HBsAg", "Negative", "Negative"),
-                    ("Fasting glucose", "5.1 mmol/L", "3.9-5.5")],
+        "report_id": report_id, "patient_name": patient_name, "patient_id": patient_id,
+        "age_sex": age_sex, "referred_by": "Dr. Synthetic Referrer (lab)", "sample_id": "S-" + report_id,
+        "collected": day, "reported": day, "pathologist": pathologist, "conclusion": conclusion, "panel": panel,
+        "results": PANELS[panel],
     }

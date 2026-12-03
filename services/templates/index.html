@@ -1,9 +1,148 @@
 {% extends "base.html" %}
-{% block content %}
-<div class="card">
-  <h1>Patient portal</h1>
-  <p>Download your laboratory reports securely, or check that a report someone sent you is genuine.</p>
-  <p><a href="/login">Log in with your phone number &rarr;</a></p>
-  <p><a href="/verify">Verify a report (doctors, employers) &rarr;</a></p>
-</div>
+{% block body %}
+<header class="hero"><div class="container">
+  <div>
+    <span class="eyebrow">Your health, your proof</span>
+    <h1>Accurate tests.<br><em>Reports you can prove.</em></h1>
+    <p class="lead">Consultant pathologists in Dhaka sign every result with a personal digital key — so you, your doctor and your employer can check in seconds that a report is genuine and unchanged.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/book">{{ icon('calendar') }} Book a test {{ icon('arrow') }}</a>
+      <a class="btn btn-ghost" href="/verify">{{ icon('shield') }} Verify a report</a>
+      <a class="btn btn-ghost" href="/login">{{ icon('download') }} Get my results</a>
+    </div>
+    <div class="hero-stats">
+      <div class="trust-badge"><i>{{ icon('users') }}</i><span>Trusted by<b>{{ org.patients }} patients</b></span></div>
+      <div class="trust-badge"><i>{{ icon('clock') }}</i><span>Emergency lab<b>24/7 · &lt; 1 hour</b></span></div>
+      <div class="trust-badge"><i>{{ icon('key') }}</i><span>Every report<b>digitally signed</b></span></div>
+    </div>
+  </div>
+  <aside class="verify-card">
+    <div class="vc-head"><div><h3>Check a report</h3><span class="muted">Enter the report ID printed under the QR code</span></div><span class="tag-dark">{{ icon('lock') }} Signed &amp; timestamped</span></div>
+    <form class="id-form" method="get" action="/verify">
+      <input class="input" name="id" placeholder="Report ID, e.g. R-1001" required pattern="[A-Za-z0-9-]{3,20}" aria-label="Report ID">
+      <button class="btn btn-primary">Check</button>
+    </form>
+    <div class="sample-ids">Sample IDs: {% for r in sample_ids %}<a href="/verify?id={{ r }}">{{ r }}</a>{% endfor %}<a class="bad" href="/verify?id=R-9999">R-9999 (forged)</a></div>
+    <div class="demo-box">
+      <h4>Instant demo sign-in</h4>
+      <p class="muted" style="margin:0">Synthetic patient accounts. Sign-in still uses a one-time SMS code{% if is_local %} (see the <a href="/lab/sms">lab SMS inbox</a>){% endif %}.</p>
+      <div class="demo-chips">{% for ph, label in demo %}<a href="/login?phone={{ ph }}">{{ label }}</a>{% endfor %}
+        <a href="/verify/batch">Doctor (batch verifier)</a>{% if is_local %}<a href="/admin/studio">Pathologist studio</a><a class="dark" href="/admin">PKI admin</a>{% endif %}</div>
+    </div>
+    <div class="vc-foot"><span>Root CA: <b>Offline</b></span><span>{{ (tls_version or 'TLS').replace('v', ' ') }}: <b class="ok-text">Active</b></span><span>Valid certificates: <b>{{ sec.valid }}</b></span></div>
+  </aside>
+</div></header>
+
+<section class="section"><div class="container">
+  <div class="section-head"><span class="eyebrow">Behind every report</span><h2>Four safeguards that keep your results <em>trustworthy</em></h2>
+    <p>Implements the CSE487 Track 2 requirements (CR1–CR18) following RFC 5280, RFC 8446, RFC 6960, RFC 3161, ETSI PAdES and NIST SP 800-52r2 / 800-57.</p></div>
+  <div class="grid grid-4">
+    {% for f in security_cards %}<div class="card feature hover"><div class="icon-tile tint-{{ loop.index }}">{{ icon(f.icon) }}</div><h3>{{ f.title }}</h3><p>{{ f.text }}</p>
+      <a class="link-arrow" href="{{ f.href }}">{{ f.link }} {{ icon('arrow') }}</a></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container split">
+  <div>
+    <span class="eyebrow">How a report is protected</span>
+    <h2>From sample to signed, verifiable PDF</h2>
+    <p class="lead">The approving pathologist signs the final PDF with a personal key. An independent timestamp fixes the signing time, and the exact file is recorded in our issued-report register with its SHA-256 fingerprint.</p>
+    <ul class="checklist">
+      <li>{{ icon('check-circle') }} <span><b>Signed</b> — RSA-3072 document-signing certificate, dual-approved issuance.</span></li>
+      <li>{{ icon('check-circle') }} <span><b>Timestamped</b> — RFC 3161 token, so the signature outlives certificate expiry.</span></li>
+      <li>{{ icon('check-circle') }} <span><b>Registered &amp; QR-linked</b> — scan the QR code on the report to open its verification page.</span></li>
+    </ul>
+    <a class="btn btn-primary" href="/tamper-lab">{{ icon('zap') }} Try to forge a report</a>
+  </div>
+  <div class="terminal"><div class="tbar"><i></i><i></i><i></i><span>lab@dhrubotara:~ (report signing evidence)</span></div>
+<pre><span class="p">$</span> <span class="c">python -m tools.verify_report R-1001.pdf</span>
+<span class="g">GENUINE</span>: Signed by Dr. Ayesha Karim, Head of Pathology
+   intact True · trusted True · revoked False · coverage ENTIRE_FILE
+<span class="p">$</span> <span class="c">python -c "d=open('R-1001.pdf','rb').read(); open('forged.pdf','wb')
+    .write(d.replace(b'NORMAL', b'ABNORM', 1))"</span>   <span class="p"># forger edits the result</span>
+<span class="p">$</span> <span class="c">python -m tools.verify_report forged.pdf</span>
+<span class="r">MODIFIED</span>: WARNING: this document has been changed after it was signed.
+   intact False · signature does not match the content</pre></div>
+</div></section>
+
+<section class="stats section tight"><div class="container"><div class="stats-grid">
+  {% for s in stats %}<div class="stat"><b data-count-to="{{ s.value }}">{{ s.value }}</b><span>{{ s.label }}</span></div>{% endfor %}
+</div></div></section>
+
+<section class="section"><div class="container">
+  <div class="section-head"><span class="eyebrow">Why Dhrubotara</span><h2>Diagnostics built on trust</h2>
+    <p>After a forged report circulated in 2026, we rebuilt how reports are issued. Today every result can be checked independently.</p></div>
+  <div class="grid grid-4">
+    {% for f in features %}<div class="card hover"><div class="icon-tile tint-{{ loop.index + 2 }}">{{ icon(f.icon) }}</div><h3>{{ f.title }}</h3><p class="muted">{{ f.text }}</p></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">Our departments</span><h2>Comprehensive laboratory services</h2>
+    <p class="lead">From routine blood tests to histopathology, processed at our central laboratory with strict quality control.</p></div>
+  <div class="grid grid-3">
+    {% for s in services %}<div class="card hover"><div class="icon-tile tint-{{ loop.index }}">{{ icon(s.icon) }}</div><h3>{{ s.name }}</h3><p class="muted">{{ s.text }}</p>
+      <a class="link-arrow" href="/services">View tests {{ icon('arrow') }}</a></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section"><div class="container split">
+  <div>
+    <span class="eyebrow">For doctors & employers</span>
+    <h2>Check a forwarded report in four simple steps</h2>
+    <p class="lead">No account, no special software. Our verification tells you plainly whether a report is genuine, has been changed, or has been withdrawn.</p>
+    <ul class="checklist">
+      <li>{{ icon('check-circle') }} <span><b>Signed by the approving pathologist</b> with a personal digital signature.</span></li>
+      <li>{{ icon('check-circle') }} <span><b>Timestamped</b> by an independent time-stamping service.</span></li>
+      <li>{{ icon('check-circle') }} <span><b>Registered</b> — the exact file we issued is recorded in our report register.</span></li>
+    </ul>
+    <a class="btn btn-primary" href="/verify">{{ icon('shield') }} Verify a report now</a>
+  </div>
+  <div class="steps" style="grid-template-columns:1fr 1fr">
+    <div class="step"><h3>Receive the PDF</h3><p class="muted">From the patient, by email or messaging app.</p></div>
+    <div class="step"><h3>Scan or upload</h3><p class="muted">Scan the QR code or upload the file on our Verify page.</p></div>
+    <div class="step"><h3>Read the verdict</h3><p class="muted">Genuine, modified, revoked or untrusted — in plain words.</p></div>
+    <div class="step"><h3>Rely with confidence</h3><p class="muted">Check the name and report ID match. If in doubt, call us.</p></div>
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">Health packages</span><h2>Popular check-up packages</h2></div>
+  <div class="grid grid-3">
+    {% for p in packages %}<div class="card price-card {{ 'featured' if p.featured }}">{% if p.featured %}<span class="ribbon">Most booked by employers</span>{% endif %}
+      <h3>{{ p.name }}</h3><div class="price">৳{{ "{:,}".format(p.price) }} <small>/ person</small></div>
+      <ul>{% for i in p['items'] %}<li>{{ icon('check') }} {{ i }}</li>{% endfor %}</ul>
+      <a class="btn {{ 'btn-primary' if p.featured else 'btn-ghost' }} btn-block" href="/book?package={{ p.name|urlencode }}">Book this package</a></div>{% endfor %}
+  </div>
+  <p class="muted center" style="margin-top:18px">Illustrative prices for this fictional lab.</p>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="section-head"><span class="eyebrow">Our specialists</span><h2>Meet our consultant pathologists</h2></div>
+  <div class="grid grid-4">
+    {% for t in team %}<div class="card team-card hover"><div class="avatar">{{ t.initials }}</div><h3>{{ t.name }}</h3>
+      <div class="role">{{ t.role }}</div><p class="muted">{{ t.spec }}</p>
+      {% if t.signer %}<span class="badge">{{ icon('key') }} Personal signing certificate</span>{% endif %}</div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="section-head"><span class="eyebrow">Find us</span><h2>One central laboratory, three collection centres</h2></div>
+  <div class="grid grid-4">
+    {% for l in locations %}<div class="card"><div class="icon-tile dark">{{ icon('pin') }}</div><span class="badge blue">{{ l.kind }}</span>
+      <h3 style="margin-top:10px">{{ l.area }}</h3><p class="muted" style="margin:0">{{ l.name }}<br>{{ l.addr }}<br>{{ l.hours }}</p></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section"><div class="container split" style="align-items:start">
+  <div><span class="eyebrow">Questions</span><h2>Frequently asked questions</h2>
+    <p class="lead">Can't find what you need? Call our hotline {{ org.hotline }}.</p></div>
+  <div>{% for q, a in faq %}<details class="faq" {{ 'open' if loop.first }}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+</div></section>
+
+<section class="section tight"><div class="container"><div class="cta-band">
+  <div><h2>Need a test today?</h2><p>Book a branch visit or a home sample collection in under a minute.</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:#3f3f46" href="tel:{{ org.hotline }}">{{ icon('phone') }} {{ org.hotline }}</a>
+    <a class="btn btn-light" href="/book">{{ icon('calendar') }} Book now</a></div>
+</div></div></section>
 {% endblock %}

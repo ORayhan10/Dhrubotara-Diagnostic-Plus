@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Inter, Segoe UI, sans-serif" role="img" aria-label="Two-tier CA hierarchy and certificate profiles">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3f3f46"/></marker>
+    <style>
+      .t{font-size:13px;font-weight:700;fill:#0b2d5b}.s{font-size:11px;fill:#52525b}.w{font-size:13px;font-weight:700;fill:#fff}.ws{font-size:11px;fill:#d4d4d8}
+      .l{stroke:#3f3f46;stroke-width:1.6;fill:none;marker-end:url(#a)}.lab{font-size:10.5px;fill:#71717a}
+      .leaf{fill:#fff;stroke:#a1a1aa;stroke-width:1.3}
+    </style>
+  </defs>
+  <rect width="900" height="470" fill="#fff"/>
+  <text x="450" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">DHRUBOTARA DIAGNOSTICS — TWO-TIER CA HIERARCHY AND KEY SEPARATION</text>
+  <rect x="300" y="44" width="300" height="74" rx="10" fill="#0b2d5b"/>
+  <text class="w" x="450" y="68" text-anchor="middle">Dhrubotara Root CA R1 — OFFLINE</text>
+  <text class="ws" x="450" y="86" text-anchor="middle">ECDSA P-384 · 10 years · CA:TRUE · keyCertSign + cRLSign</text>
+  <text class="ws" x="450" y="103" text-anchor="middle">key encrypted, loaded only for 3 logged ceremonies</text>
+  <path class="l" d="M450 118V160"/><text class="lab" x="458" y="144">signs issuing CA + root CRL only</text>
+  <rect x="270" y="162" width="360" height="80" rx="10" fill="#1769d1"/>
+  <text class="w" x="450" y="186" text-anchor="middle">Dhrubotara Issuing CA I1 — ONLINE</text>
+  <text class="ws" x="450" y="204" text-anchor="middle">ECDSA P-384 · 5 years · pathLen 0 · nameConstraints dhrubotara.test</text>
+  <text class="ws" x="450" y="221" text-anchor="middle">RA dual approval · OCSP responder · CRL every 24 h · transparency log</text>
+  <path class="l" d="M450 242V268H110V300"/><path class="l" d="M450 268H340V300"/><path class="l" d="M450 268H560V300"/><path class="l" d="M450 268H790V300"/>
+  <rect class="leaf" x="20" y="302" width="180" height="96" rx="9"/>
+  <text class="t" x="34" y="326">TLS server</text><text class="s" x="34" y="344">portal / upload API</text><text class="s" x="34" y="360">EKU serverAuth · 90 days</text><text class="s" x="34" y="376">ECDSA P-256</text>
+  <rect class="leaf" x="250" y="302" width="180" height="96" rx="9"/>
+  <text class="t" x="264" y="326">Branch client</text><text class="s" x="264" y="344">one per branch PC</text><text class="s" x="264" y="360">EKU clientAuth · 180 days</text><text class="s" x="264" y="376">ECDSA P-256 · mTLS</text>
+  <rect class="leaf" x="470" y="302" width="180" height="96" rx="9"/>
+  <text class="t" x="484" y="326">Document signing</text><text class="s" x="484" y="344">one per pathologist</text><text class="s" x="484" y="360">nonRepudiation · 365 days</text><text class="s" x="484" y="376">RSA-3072 · 2 approvals</text>
+  <rect class="leaf" x="700" y="302" width="180" height="96" rx="9"/>
+  <text class="t" x="714" y="326">Infrastructure</text><text class="s" x="714" y="344">OCSP responder (OCSPSigning)</text><text class="s" x="714" y="360">TSA (timeStamping)</text><text class="s" x="714" y="376">short-lived, CA-zone only</text>
+  <rect x="20" y="420" width="860" height="34" rx="8" fill="#eef4fb" stroke="#d6e6fa"/>
+  <text x="450" y="442" text-anchor="middle" font-size="11.5" fill="#3f3f46">Purpose separation is enforced: a TLS key cannot sign reports or act as a branch; clients check KeyUsage, EKU, SAN, chain, validity and revocation.</text>
+</svg>

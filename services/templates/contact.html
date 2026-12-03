@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Contact — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / Contact</div><span class="eyebrow">We usually reply within one working day</span>
+  <h1>Contact us</h1><p>Questions about tests, home collection or a report you received? Write to us or call the hotline. To report a suspicious report, choose “Report authenticity concern”.</p></div></section>
+<section class="section"><div class="container split" style="align-items:start">
+  <div>
+    <div class="grid grid-2">
+      <div class="card"><div class="icon-tile dark">{{ icon('phone') }}</div><h3>Hotline</h3><p class="muted" style="margin:0">{{ org.hotline }}<br>{{ org.hours }}</p></div>
+      <div class="card"><div class="icon-tile">{{ icon('heart') }}</div><h3>Emergency lab</h3><p class="muted" style="margin:0">{{ org.emergency }}<br>24 hours, 7 days</p></div>
+      <div class="card"><div class="icon-tile">{{ icon('mail') }}</div><h3>E-mail</h3><p class="muted" style="margin:0">{{ org.email }}<br>security@{{ org.domain }}</p></div>
+      <div class="card"><div class="icon-tile dark">{{ icon('pin') }}</div><h3>Head office</h3><p class="muted" style="margin:0">{{ org.address }}</p></div>
+    </div>
+    <div class="alert warn" style="margin-top:26px">{{ icon('shield') }}<div><b>We will never ask for your one-time code.</b> Dhrubotara staff will never ask for an SMS code, a password or a private key by phone, e-mail, chat or video call — even if the caller sounds like a manager. Voices and faces can be faked with AI. Hang up and call us back on {{ org.hotline }}.</div></div>
+  </div>
+  <div class="card">
+    {% if done %}<div class="passed"><h3>{{ icon('check-circle') }} Message received</h3><p style="margin:0">Your reference is <b>{{ done }}</b>. We will reply by phone or e-mail.</p></div>
+    {% else %}
+    <h3>Send a message</h3>
+    {% for e in errors %}<div class="alert bad">{{ icon('alert') }}<div>{{ e }}</div></div>{% endfor %}
+    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label class="field">Full name<input class="input" name="name" value="{{ form.name }}" required maxlength="80"></label>
+      <div class="form-row">
+        <label class="field">Mobile <span class="hint">optional</span><input class="input" name="phone" type="tel" value="{{ form.phone }}" placeholder="01XXXXXXXXX"></label>
+        <label class="field">E-mail <span class="hint">optional</span><input class="input" name="email" type="email" value="{{ form.email }}"></label>
+      </div>
+      <label class="field">Topic<select class="input" name="topic">{% for t in topics %}<option {{ 'selected' if form.topic == t }}>{{ t }}</option>{% endfor %}</select></label>
+      <label class="field">Message<textarea class="input" name="message" rows="5" maxlength="2000" style="font-family:var(--sans)" required>{{ form.message }}</textarea></label>
+      <button class="btn btn-primary btn-block">{{ icon('mail') }} Send message</button>
+      <p class="small muted" style="margin:12px 0 0">Please do not include test results or other medical details. Messages are stored on our head-office server and read by patient services.</p>
+    </form>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

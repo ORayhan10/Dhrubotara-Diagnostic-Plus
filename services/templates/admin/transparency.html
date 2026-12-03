@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Transparency monitor (EX4){% endblock %}
+{% block admin %}
+{% if problems %}<div class="alert bad">{{ icon('alert') }}<div><b>Integrity failure</b><br>{% for p in problems %}{{ p }}<br>{% endfor %}</div></div>
+{% else %}<div class="alert ok">{{ icon('check-circle') }}<div>Hash chain verified over {{ rows|length }} entries. Policy problems are re-checked below for every issuance.</div></div>{% endif %}
+<div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Time</th><th>Event</th><th>Subject / reason</th><th>Profile</th><th>Policy check</th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.seq }}</td><td class="muted" style="white-space:nowrap">{{ e.ts[:19].replace('T',' ') }}</td>
+  <td><span class="badge {{ {'issued':'ok','revoked':'bad','refused':'warn'}.get(e.event,'gray') }}">{{ e.event }}</span></td>
+  <td class="small">{{ e.subject or e.reason or '' }}{% if e.event == 'refused' %}<br><span class="muted">{{ e.kind }} by {{ e.requester }} via {{ e.channel }}</span>{% endif %}</td><td>{{ e.profile or '' }}</td>
+  <td class="small">{% if e.flags %}{% if e.ack %}<span class="badge gray">acknowledged</span>{% else %}<span class="badge bad">out of policy</span>{% endif %}<br>{{ e.flags|join('; ') }}{% elif e.event == 'issued' %}<span class="badge ok">in policy</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

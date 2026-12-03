@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Book a test — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / Book a test</div>
+  <h1>Book a test or home collection</h1><p>Choose your tests, a centre or home collection, and a time. We confirm by SMS.</p></div></section>
+<section class="section"><div class="container" style="max-width:860px">
+  {% if errors %}<div class="alert bad">{{ icon('alert') }}<div>{% for e in errors %}{{ e }}<br>{% endfor %}</div></div>{% endif %}
+  {% set pre = request.args.get('test') or request.args.get('package') %}
+  {% set chosen = form.getlist('tests') if form else ([pre] if pre else []) %}
+  <form method="post" class="card">
+    <div class="form-row">
+      <label class="field">Full name<input class="input" name="name" value="{{ form.get('name','') if form }}" required maxlength="80" autocomplete="name"></label>
+      <label class="field">Mobile number <span class="hint">(01XXXXXXXXX)</span><input class="input" name="phone" value="{{ form.get('phone','') if form }}" required pattern="01[3-9][0-9]{8}" inputmode="numeric" autocomplete="tel"></label>
+    </div>
+    <label class="field">Tests or packages
+      <div class="check-grid">
+        {% for p in packages %}<label><input type="checkbox" name="tests" value="{{ p.name }}" {{ 'checked' if p.name in chosen }}> <b>{{ p.name }}</b> — ৳{{ "{:,}".format(p.price) }}</label>{% endfor %}
+        {% for t in tests %}<label><input type="checkbox" name="tests" value="{{ t[0] }}" {{ 'checked' if t[0] in chosen }}> {{ t[0] }}</label>{% endfor %}
+      </div></label>
+    {% set loc = form.get('location') if form else request.args.get('location','') %}
+    <div class="form-row">
+      <label class="field">Where<select class="input" name="location" required>
+        <option value="">Choose…</option><option {{ 'selected' if loc == 'Home sample collection' }}>Home sample collection</option>
+        {% for l in locations %}<option {{ 'selected' if loc == l.name }}>{{ l.name }}</option>{% endfor %}</select></label>
+      <label class="field">Address <span class="hint">(home collection only)</span><input class="input" name="address" value="{{ form.get('address','') if form }}" maxlength="200"></label>
+    </div>
+    <div class="form-row">
+      <label class="field">Date<input class="input" type="date" name="date" data-min-today value="{{ form.get('date','') if form }}" required></label>
+      <label class="field">Time slot<select class="input" name="slot" required>{% for s in slots %}<option {{ 'selected' if form and form.get('slot') == s }}>{{ s }}</option>{% endfor %}</select></label>
+    </div>
+    <p class="muted small">We use your name and number only to arrange this appointment (data minimisation). Fasting tests: please do not eat for 8–10 hours before your slot.</p>
+    <button class="btn btn-primary">{{ icon('calendar') }} Request booking</button>
+  </form>
+</div></section>
+{% endblock %}

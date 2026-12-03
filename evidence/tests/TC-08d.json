@@ -5,17 +5,17 @@
   "description": "Upload attempted with a revoked client certificate",
   "expected": "Refused, reason logged, nothing stored",
   "observed": {
-    "summary": "refused; staff message: \"This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).\"; server log: revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp; records 2->2",
+    "summary": "refused; staff message: \"This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).\"; server log: revoked at 2026-12-03T16:09:15+00:00 (key_compromise) via ocsp; records 2->2",
     "server_log": [
       {
-        "ts": "2026-12-03T14:33:21.012+00:00",
+        "ts": "2026-12-03T16:09:22.743+00:00",
         "event": "upload-refused",
         "code": "revoked",
-        "detail": "revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp",
-        "ref": "b34fb30f",
+        "detail": "revoked at 2026-12-03T16:09:15+00:00 (key_compromise) via ocsp",
+        "ref": "6d2c0186",
         "peer": "127.0.0.1",
         "subject": "CN=branch-08.dhrubotara.test,OU=decommissioned PC (stolen),O=Dhrubotara Diagnostics Ltd (fictional lab),C=BD",
-        "serial": "3c0f07482b8bf1a5410aa40b4f9620d8a164a1ae",
+        "serial": "1681a8244578dd68695d5e80fef51a01e0710b08",
         "tls": "TLSv1.3"
       }
     ],
@@ -23,8 +23,8 @@
       "ok": false,
       "status": 403,
       "message": "This computer's security certificate has been withdrawn. Do not retry; call IT (ext. 101).",
-      "technical": "revoked at 2026-12-03T14:33:16+00:00 (key_compromise) via ocsp",
-      "reference": "b34fb30f",
+      "technical": "revoked at 2026-12-03T16:09:15+00:00 (key_compromise) via ocsp",
+      "reference": "6d2c0186",
       "queued": null
     }
   },

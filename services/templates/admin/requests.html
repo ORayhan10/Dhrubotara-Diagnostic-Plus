@@ -1,0 +1,10 @@
+{% extends "admin/_layout.html" %}{% block page_title %}Registration-authority requests{% endblock %}
+{% block admin %}
+<p class="muted">Every issuance, revocation and key-release request with its channel and approvals. Refused requests via risky channels (phone, e-mail, video, chat) raise social-engineering alerts.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Created</th><th>Kind</th><th>Requester</th><th>Channel</th><th>Subject</th><th>Approvals (out-of-band check)</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.id }}</td><td class="muted" style="white-space:nowrap">{{ r.created_at[:16].replace('T',' ') }}</td><td>{{ r.kind }}</td><td>{{ r.requester }}</td>
+  <td>{{ r.channel }}{% if r.urgent %} <span class="badge warn">URGENT</span>{% endif %}</td><td>{{ r.profile or '' }} {{ r.name or r.target_serial and r.target_serial[:12] ~ '…' or r.reason or '' }}</td>
+  <td class="small">{% for a in r.approvals %}<b>{{ a.by }}</b>: {{ a.oob_ref }}<br>{% else %}<span class="muted">none</span>{% endfor %}</td>
+  <td><span class="badge {{ {'done':'ok','refused':'bad','pending':'blue'}.get(r.status,'gray') }}">{{ r.status }}</span>{% if r.note %}<br><span class="small muted">{{ r.note }}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

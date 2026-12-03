@@ -1,0 +1,4 @@
+<div class="chips" style="margin-bottom:28px">
+{% for href, label in [('/trust','SOC overview'),('/trust/repository','PKI repository'),('/trust/policy','Certificate policy'),('/trust/transparency','Transparency log'),('/verify/guide','Report verification')] %}
+  <a class="chip {{ 'active' if path == href }}" href="{{ href }}">{{ label }}</a>{% endfor %}
+</div>

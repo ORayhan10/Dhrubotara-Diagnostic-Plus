@@ -5,24 +5,24 @@
   "description": "Expiry monitor scans CA database and deployed certificates; branch-04 certificate has ~10 days left",
   "expected": "WARNING alert for IT; warning shown on the branch PC",
   "observed": {
-    "summary": "WARNING: certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00; branch PC: \"This computer's certificate expires in 10 day(s). Please tell IT (ext. 101).\"",
+    "summary": "WARNING: certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T16:04:15+00:00; branch PC: \"This computer's certificate expires in 10 day(s). Please tell IT (ext. 101).\"",
     "alerts": [
       {
-        "ts": "2026-12-03T14:33:52.583+00:00",
+        "ts": "2026-12-03T16:09:54.204+00:00",
         "event": "ALERT",
         "source": "expiry-monitor",
         "severity": "WARNING",
-        "message": "certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00",
-        "serial": "6c753d3891d9f698f583696a20d472acc6b01b1c",
+        "message": "certificate branch-04.dhrubotara.test (CA database) expires within 14 days -- notAfter 2026-12-13T16:04:15+00:00",
+        "serial": "7201cb78403ef8d0ca6c89616b71a98118a9eef1",
         "days_left": 10.0
       },
       {
-        "ts": "2026-12-03T14:33:52.584+00:00",
+        "ts": "2026-12-03T16:09:54.205+00:00",
         "event": "ALERT",
         "source": "expiry-monitor",
         "severity": "WARNING",
-        "message": "certificate branch-04.dhrubotara.test (hosts\\branch-04\\client.cert.pem) expires within 14 days -- notAfter 2026-12-13T14:28:16+00:00",
-        "serial": "6c753d3891d9f698f583696a20d472acc6b01b1c",
+        "message": "certificate branch-04.dhrubotara.test (hosts\\branch-04\\client.cert.pem) expires within 14 days -- notAfter 2026-12-13T16:04:15+00:00",
+        "serial": "7201cb78403ef8d0ca6c89616b71a98118a9eef1",
         "days_left": 10.0
       }
     ],

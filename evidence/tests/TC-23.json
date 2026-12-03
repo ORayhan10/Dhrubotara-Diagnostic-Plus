@@ -1,0 +1,12 @@
+{
+  "id": "TC-23",
+  "requirement": "CR5, CR8, CR9",
+  "threat": "Report disclosure via sharing; CSRF; exposure of the IT console",
+  "description": "Patient creates, opens and withdraws a share link; forms posted without CSRF token; IT console opened from a non-local address; forged copy made in the public tamper lab",
+  "expected": "Share works only while active (410 after withdrawal); no-CSRF 400; other patient's report 403; console 403 remotely; forged copy MODIFIED",
+  "observed": {
+    "summary": "share create 302, open 200 (GENUINE=True), after withdraw 410; no CSRF 400; other report 403; /admin remote 403, studio remote 403, local 200; tamper lab ['GENUINE', 'MODIFIED']"
+  },
+  "passed": true,
+  "test": "tests/test_pki.py::test_tc23_share_links_csrf_local_only_and_tamper_lab"
+}

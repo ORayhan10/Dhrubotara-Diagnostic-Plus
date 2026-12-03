@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% block title %}PKI trust & operations — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head dark"><div class="container flex">
+  <div><div class="crumbs"><a href="/">Home</a> / PKI &amp; SOC</div><span class="eyebrow">Trust &amp; transparency</span>
+    <h1>PKI trust &amp; <em style="color:#7fb6ff">operations</em></h1><p>Live view of the Dhrubotara two-tier certificate authority, TLS enforcement, branch mutual TLS, revocation, 30/14/7-day expiry warnings and the AI-impersonation audit trail. Values are read from the running lab when this page loads.</p></div>
+  <a class="btn btn-light" href="/evidence">Browse the test evidence {{ icon('arrow') }}</a>
+</div></section>
+<section class="section"><div class="container">
+  {% include "trust/_nav.html" %}
+  <div class="stat-cards">
+    <div class="stat-card"><small>Root CA R1</small><b>Sealed offline</b><span>{{ root.key }} · valid to {{ root.not_after }}</span></div>
+    <div class="stat-card"><small>Issuing CA I1</small><b class="{{ 'ok' if sec.issuing else 'bad' }}">{{ 'Online' if sec.issuing else 'Unreachable' }}</b><span>{{ issuing.key }} · pathLen 0 · name constraints</span></div>
+    <div class="stat-card"><small>Patient portal</small><b>{{ (tls_version or 'TLS').replace('v', ' ') }} / HSTS</b><span>{{ tls_cipher or '' }}</span></div>
+    <div class="stat-card"><small>Impersonation attempts</small><b class="{{ 'warn' if ra_refused else 'ok' }}">{{ ra_refused|length ~ ' blocked' if ra_refused else 'None so far' }}</b><span>{{ ra_refused|length }} risky request(s) refused · {{ se_alerts }} alert(s)</span></div>
+  </div>
+
+  <div class="tabs" style="margin-top:40px" role="tablist">
+    {% for id, label in [('hierarchy','Two-tier CA hierarchy'),('inventory','Certificate inventory'),('expiry','Expiry warnings'),('mtls','Revocation & mTLS'),('ai','AI threat & dual approval'),('tests','Test case matrix')] %}
+      <button type="button" class="tab {{ 'active' if loop.first }}" data-tab="{{ id }}">{{ label }}</button>{% endfor %}
+  </div>
+
+  <div class="tab-panel active" id="tab-hierarchy"><div class="grid grid-2" style="align-items:start">
+    <div><h2 style="font-size:1.7rem">Two-tier CA trust chain</h2>
+      <p>The offline root signs only the issuing CA certificate and the root CRL, then its key is put away. Everyday certificates come from the issuing CA, which cannot create further CAs (pathLen 0) and can only certify names under <code>{{ org.domain }}</code>. A compromised leaf therefore never threatens the root.</p>
+      <div class="table-wrap"><table class="data kv">
+        <tr><th>Root CA</th><td class="small">{{ root.subject }}<br><span class="mono muted">SHA-256 {{ root.sha256 }}</span></td></tr>
+        <tr><th>Issuing CA</th><td class="small">{{ issuing.subject }}<br><span class="mono muted">SHA-256 {{ issuing.sha256 }}</span></td></tr>
+        <tr><th>Validity</th><td class="small">root {{ root.not_before }} → {{ root.not_after }}<br>issuing {{ issuing.not_before }} → {{ issuing.not_after }}</td></tr>
+        <tr><th>Repository</th><td class="small">OCSP {{ ocsp }} · CRL #{{ crl.number }} ({{ 'current' if crl.fresh else 'STALE' }}, next {{ crl.next_update.strftime('%Y-%m-%d %H:%M') }} UTC)</td></tr>
+      </table></div>
+      <p style="margin-top:18px"><a class="btn btn-ghost btn-sm" href="/trust/repository">{{ icon('download') }} Download root &amp; CRL</a> <a class="btn btn-ghost btn-sm" href="/trust/policy">{{ icon('book') }} Certificate policy</a></p></div>
+    <figure class="diagram"><img src="{{ url_for('static', filename='img/ca-hierarchy.svg') }}" alt="Two-tier CA hierarchy diagram"><figcaption>Figure: two-tier CA hierarchy and role-separated certificate profiles.</figcaption></figure>
+  </div></div>
+
+  <div class="tab-panel" id="tab-inventory">
+    <div class="row-head" style="margin-top:0"><h2>Certificate inventory (CR1, CR4)</h2><input class="input" type="search" placeholder="Filter certificates…" data-filter="#inv" data-count="#inv-n"></div>
+    <p class="muted small"><b id="inv-n">{{ inventory|length }}</b> certificates in the issuing-CA database. Every one is also in the public <a href="/trust/transparency">transparency log</a>.</p>
+    <div class="table-wrap"><table class="data" id="inv"><thead><tr><th>Name</th><th>Profile</th><th>Serial</th><th>Not after</th><th>Status</th></tr></thead><tbody>
+    {% for c in inventory %}<tr><td>{{ c.name }}</td><td>{{ c.profile }}</td><td class="mono small">{{ c.serial[:16] }}…</td><td>{{ c.not_after }}</td>
+      <td>{% if c.status == 'revoked' %}<span class="badge bad">revoked · {{ c.reason }}</span>{% elif c.expired %}<span class="badge gray">expired</span>{% else %}<span class="badge ok">valid</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+
+  <div class="tab-panel" id="tab-expiry">
+    <h2 style="font-size:1.7rem">Expiry warnings (CR7, TC-10)</h2>
+    <p>The 2025 outage happened because a certificate expired unnoticed. The expiry monitor now scans the CA database and every deployed certificate file: <b>30 days</b> → plan renewal, <b>14 days</b> → WARNING to IT, <b>7 days</b> or expired → CRITICAL. Branch PCs also show the warning to staff.</p>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Severity</th><th>Deployed certificate</th><th>Days left</th><th>Not after</th><th>Status</th></tr></thead><tbody>
+    {% for i in deployed %}<tr><td class="sev-{{ i.severity }}">{{ i.severity }}</td><td>{{ i.name }}</td><td>{{ i.days_left }}</td><td>{{ i.not_after[:10] }}</td><td class="small">{{ i.status }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+
+  <div class="tab-panel" id="tab-mtls"><div class="grid grid-2" style="align-items:start">
+    <div><h2 style="font-size:1.7rem">Branch mutual TLS &amp; revocation (CR6, CR7)</h2>
+      <p>Branch PCs authenticate with their own certificate; the upload API maps the certificate to a branch and checks revocation with OCSP (30 s cache) and the CRL as fallback. If revocation status cannot be determined, the upload is refused and kept in the branch outbox (fail-closed).</p>
+      <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi ok"><span>Uploads accepted</span><b>{{ accepted }}</b></div>
+        <div class="kpi {{ 'warn' if refused else 'ok' }}"><span>Connections refused</span><b>{{ refused }}</b></div>
+        <div class="kpi"><span>CRL #{{ crl.number }}</span><b>{{ crl.revoked }} revoked</b></div>
+        <div class="kpi {{ 'ok' if log_ok else 'bad' }}"><span>Transparency log</span><b>{{ log_len }} {{ '✓' if log_ok else '✗' }}</b></div>
+      </div>
+      <h3>Why connections were refused</h3>
+      {% set top = reasons[0][1] if reasons else 1 %}
+      {% for r, n in reasons %}<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;font-size:.88rem"><span>{{ r }}</span><b>{{ n }}</b></div><div class="bar"><i style="width:{{ (n / top * 100)|round }}%"></i></div></div>
+      {% else %}<p class="muted">No refused connections yet — run <code>python -m tools.demo</code> to exercise the negative cases.</p>{% endfor %}</div>
+    <div class="terminal"><div class="tbar"><i></i><i></i><i></i><span>upload-api.dhrubotara.test:9443 — last events</span></div>
+<pre>{% for e in recent %}<span class="p">{{ e.ts[11:19] }}</span> {% if e.event == 'upload-accepted' %}<span class="g">ACCEPT</span> {{ e.branch }} {{ e.tls or '' }}{% else %}<span class="r">REFUSE</span> {{ (e.reason or e.detail or e.event)[:70] }}{% endif %}
+{% else %}<span class="p">no upload activity yet</span>{% endfor %}</pre></div>
+  </div></div>
+
+  <div class="tab-panel" id="tab-ai"><div class="grid grid-2" style="align-items:start">
+    <div><h2 style="font-size:1.7rem">AI-impersonation defence (CR13)</h2>
+      <p>A cloned voice of the managing director, a deep-fake video call or an urgent chat message cannot change the PKI. The registration authority enforces:</p>
+      <ul class="checklist">
+        <li>{{ icon('check-circle') }} <span><b>No action from risky channels alone</b> — phone, e-mail, video and chat requests are refused and raise a social-engineering alert.</span></li>
+        <li>{{ icon('check-circle') }} <span><b>Out-of-band call-back</b> on a registered number recorded with every approval.</span></li>
+        <li>{{ icon('check-circle') }} <span><b>Dual approval</b> for signing certificates and revocations; no self-approval.</span></li>
+        <li>{{ icon('check-circle') }} <span><b>Private keys are never released</b> — key-release requests are always refused.</span></li>
+      </ul>
+      <p class="muted small">{{ ra_done }} request(s) completed through the normal workflow.</p></div>
+    <div><h3>Refused requests (audit trail)</h3>
+      <div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Kind</th><th>Channel</th><th>Why refused</th></tr></thead><tbody>
+      {% for r in ra_refused %}<tr><td>{{ r.id }}</td><td>{{ r.kind }}{% if r.urgent %} <span class="badge warn">URGENT</span>{% endif %}</td><td>{{ r.channel }}</td><td class="small">{{ r.note }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">No refused requests yet (TC-16 creates them).</td></tr>{% endfor %}</tbody></table></div></div>
+  </div></div>
+
+  <div class="tab-panel" id="tab-tests">
+    <div class="row-head" style="margin-top:0"><h2>Test case matrix</h2><span class="badge {{ 'ok' if tests_passed == tests|length else 'bad' }}">{{ tests_passed }} / {{ tests|length }} passed</span></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Req.</th><th>Threat</th><th>Test</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
+    {% for t in tests %}<tr><td><b>{{ t.id }}</b></td><td class="small">{{ t.requirement }}</td><td class="small">{{ t.threat }}</td><td class="small">{{ t.description }}</td>
+      <td><span class="badge {{ 'ok' if t.passed else 'bad' }}">{{ 'PASS' if t.passed else 'FAIL' }}</span></td><td><a href="/evidence#{{ t.id }}">{{ t.eid or t.id }}</a></td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No evidence yet — run <code>python -m pytest -q</code>.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+
+  <div class="alert info" style="margin-top:36px">{{ icon('mail') }}<div><b>Found a security problem?</b> Tell us at security@{{ org.domain }}. We investigate every report and do not take action against good-faith researchers who test only systems they are authorised to test.</div></div>
+</div></section>
+{% endblock %}

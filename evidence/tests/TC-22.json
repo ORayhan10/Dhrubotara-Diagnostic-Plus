@@ -7,12 +7,12 @@
   "observed": {
     "summary": "pathLen=0; nameConstraints=['dhrubotara.test', 'dhrubotara.test']; root uses=3; root key referenced by services=False",
     "root_usage_log": [
-      "2026-12-03T14:33:14.749+00:00\tcreate root CA e34a9f45e28da947a6a88fdf37be60da41d1078",
-      "2026-12-03T14:33:14.785+00:00\tsign issuing CA 6f4a39b7163c943e0bd13ea637f778a53a2823a3",
-      "2026-12-03T14:33:14.822+00:00\tsign root CRL #1"
+      "2026-12-03T16:09:14.050+00:00\tcreate root CA 630f74d651bd10b6c963aaa0c8601941322fc6ff",
+      "2026-12-03T16:09:14.090+00:00\tsign issuing CA 19c5f71fb5f26b4908326b0af0c60394863364d",
+      "2026-12-03T16:09:14.126+00:00\tsign root CRL #1"
     ],
-    "root_sha256": "b17101480162cfb47fcd4a07de741d2852f22b605c3719dc31f6a6dbaafe7ba3",
-    "issuing_sha256": "d5ffdeb3a6940c797fe47c20348daec31fc0f25ca6a7bab1af2561b2a21b01af"
+    "root_sha256": "ac3ee900fb4c556afdebcb868ddca4ba4abcc8fd35afdc471de5eec2412e72ec",
+    "issuing_sha256": "4e3a4b3b948e17dfd55ec134874697675a5960822ed803c8b9093419da46a843"
   },
   "passed": true,
   "test": "tests/test_pki.py::test_tc22_ca_hierarchy_and_offline_root"

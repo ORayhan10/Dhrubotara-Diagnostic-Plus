@@ -1,38 +1,71 @@
-<!doctype html>
+{% from "_icons.html" import icon %}<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Dhrubotara Diagnostics (lab){% endblock %}</title>
-<style>
-  :root { --ink:#1d2733; --muted:#5b6876; --line:#d8dee5; --brand:#0b5d8a; --ok:#1e7d3a; --bad:#b3261e; --warn:#9a6700; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.5 system-ui, Segoe UI, Roboto, sans-serif; color:var(--ink); background:#f6f8fa; }
-  header { background:var(--brand); color:#fff; padding:14px 24px; }
-  header a { color:#fff; text-decoration:none; margin-right:18px; }
-  header strong { margin-right:28px; }
-  main { max-width:900px; margin:28px auto; padding:0 20px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px; margin-bottom:18px; }
-  .banner { background:#fff4ce; border:1px solid #e6cf7a; padding:8px 14px; border-radius:6px; font-size:14px; }
-  input[type=text], input[type=tel], input[type=file] { padding:9px; font-size:16px; border:1px solid var(--line); border-radius:6px; width:100%; max-width:360px; }
-  button { background:var(--brand); color:#fff; border:0; padding:10px 18px; border-radius:6px; font-size:16px; cursor:pointer; margin-top:10px; }
-  table { border-collapse:collapse; width:100%; font-size:14px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  .verdict { font-size:24px; font-weight:700; }
-  .GENUINE { color:var(--ok); } .MODIFIED, .REVOKED, .INVALID, .UNTRUSTED, .CRITICAL { color:var(--bad); }
-  .WARNING { color:var(--warn); } .muted { color:var(--muted); font-size:14px; }
-  footer { max-width:900px; margin:0 auto 30px; padding:0 20px; color:var(--muted); font-size:13px; }
-  code { background:#eef2f6; padding:1px 5px; border-radius:4px; }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ org.name }} — PKI-secured diagnostic laboratory, Dhaka{% endblock %}</title>
+<meta name="description" content="{{ org.name }} (fictional): laboratory tests with digitally signed, independently verifiable reports.">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body>
-<header>
-  <strong>Dhrubotara Diagnostics</strong>
-  <a href="/">Home</a><a href="/login">My reports</a><a href="/verify">Verify a report</a><a href="/verify/guide">How to verify</a>
-</header>
-<main>
-  <p class="banner">Fictional organisation &mdash; CSE487 lab replica. All data are synthetic.</p>
-  {% block content %}{% endblock %}
-</main>
-<footer>Connection: {{ tls_version or "?" }} / {{ tls_cipher or "?" }} &middot; HSTS enabled</footer>
+<div class="lab-banner">Fictional organisation — CSE487 Track 2 lab replica. All names, numbers and patient data are synthetic.</div>
+<div class="statusbar"><div class="container">
+  <div><b>Live PKI status</b> · isolated lab (.{{ org.domain }}) · Hotline {{ org.hotline }}</div>
+  <div class="spills">
+    <span class="spill off" title="The root key is only loaded for the three logged root ceremonies">Root CA: Offline</span>
+    <span class="spill {{ '' if sec.issuing else 'down' }}" title="Repository: OCSP, CRL, timestamping">Issuing CA: {{ 'Online' if sec.issuing else 'Unreachable' }}</span>
+    <span class="spill" title="{{ tls_cipher or '' }}">{{ (tls_version or 'TLS').replace('v', ' ') }} / HSTS</span>
+    <span class="spill {{ '' if sec.mtls else 'down' }}">Branch mTLS: {{ 'Enforced' if sec.mtls else 'Offline' }}</span>
+  </div>
+</div></div>
+<nav class="nav"><div class="container">
+  <a class="brand" href="/"><img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+    <span><b>Dhrubotara<span>+</span></b><small>Diagnostics · Verified care</small></span></a>
+  <ul class="menu">
+    {% for href, label in [('/', 'Home'), ('/about', 'About'), ('/services', 'Services'), ('/verify', 'Verify Report'), ('/locations', 'Branches'), ('/trust', 'PKI & SOC'), ('/tamper-lab', 'Tamper Lab'), ('/evidence', 'Evidence'), ('/contact', 'Contact')] %}
+      <li><a href="{{ href }}" class="{{ 'active' if (path == href or (href != '/' and path.startswith(href) and not (href == '/verify' and path.startswith('/verify/batch')))) }}">{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="nav-cta">
+    {% if logged_in %}
+      <a class="btn btn-ghost btn-sm" href="/reports">Dashboard</a><span class="role-tag">Patient</span>
+      <a class="btn btn-outline btn-sm" href="/logout">Sign out</a>
+    {% else %}
+      <a class="btn btn-ghost btn-sm" href="/book">Book a test</a>
+      <a class="btn btn-primary btn-sm" href="/login">Sign in</a>
+    {% endif %}
+    <button class="burger" aria-label="Menu">{{ icon('menu') }}</button>
+  </div>
+</div></nav>
+
+{% block body %}{% endblock %}
+
+<footer class="site"><div class="container">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="/"><img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt=""><span><b>Dhrubotara<span>+</span></b><small style="color:#a9bdd8">Diagnostics Ltd.</small></span></a>
+      <p style="margin-top:20px">A clinical diagnostic laboratory serving Dhaka with {{ org.daily_samples }} daily specimens, {{ org.physicians }} referring physicians and {{ org.patients }} patients. Every report is digitally signed by the approving pathologist under a two-tier PKI.</p>
+      <span class="tls-pill">{{ icon('lock') }} {{ tls_version or 'TLS' }} · {{ tls_cipher or '' }}</span>
+    </div>
+    <div><h4>Secure portals</h4><ul>
+      <li><a href="/login">Patient result portal</a></li><li><a href="/verify/batch">Doctor batch verifier</a></li>
+      <li><a href="/verify">Verify a report</a></li><li><a href="/tamper-lab">Tamper detection lab</a></li>
+      <li><a href="/book">Book a test / home collection</a></li></ul></div>
+    <div><h4>PKI & standards</h4><ul>
+      <li><a href="/trust">PKI & security operations</a></li><li><a href="/trust/policy">Certificate policy</a></li>
+      <li><a href="/trust/repository">Repository (root, CRL, OCSP)</a></li><li><a href="/trust/transparency">Certificate transparency log</a></li>
+      <li><a href="/evidence">Test evidence (TC-01 – TC-23)</a></li></ul></div>
+    <div><h4>Lab locations</h4><ul>
+      <li><b>Central laboratory (HQ)</b>{{ org.address }}</li><li><b>Hotline</b>{{ org.hotline }}</li>
+      <li><b>Emergency lab</b>{{ org.emergency }}</li><li><a href="/locations">All collection centres →</a></li></ul></div>
+  </div>
+  <div class="foot-bottom">
+    <span>© {{ year }} {{ org.legal }} · CSE487 Cyber Security, Ethics and Law — Track 2: PKI and Secure Communication</span>
+    <span><a href="/contact">Contact</a> · <a href="/trust/policy">Certificate policy</a>{% if is_local %} · <a href="/admin">IT console</a>{% endif %}</span>
+  </div>
+</div></footer>
+<a class="to-top" href="#" aria-label="Back to top">{{ icon('arrow') }}</a>
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
 </body>
 </html>

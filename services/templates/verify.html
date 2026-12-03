@@ -1,26 +1,31 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="card">
-  <h1>Is this report genuine?</h1>
-  <p>Choose the PDF report you received. It is checked here and not stored.</p>
-  <form method="post" enctype="multipart/form-data">
-    <input type="file" name="report" accept="application/pdf" required><br>
-    <button>Check report</button>
+{% extends "base.html" %}{% block title %}Verify a report — {{ org.name }}{% endblock %}
+{% block body %}
+<section class="page-head"><div class="container"><div class="crumbs"><a href="/">Home</a> / Verify a report</div>
+  <h1>Is this report genuine?</h1><p>Upload the PDF you received. We check the pathologist's digital signature, the trusted timestamp, revocation status and our register of issued reports. The file is checked in memory and not stored.</p></div></section>
+<section class="section"><div class="container" style="max-width:900px">
+  {% if claimed %}<div class="alert info">{{ icon('qr') }}<div><b>QR code scanned: report {{ claimed.report_id }}</b> — issued {{ claimed.issued[:10] }}, approved by {{ claimed.signer }}. Upload the PDF you received to confirm it is this exact report.</div></div>
+  {% elif rid %}<div class="alert bad">{{ icon('alert') }}<div>Report ID <b>{{ rid }}</b> is not in our register of issued reports. Treat the document as suspicious and call {{ org.hotline }}.</div></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="card">
+    <input type="hidden" name="id" value="{{ rid }}">
+    <label class="dropzone">{{ icon('upload') }}<div><b>Choose a PDF</b> or drag it here</div><div class="fname muted">No file chosen</div>
+      <input type="file" name="report" accept="application/pdf"></label>
+    {% if error %}<div class="alert bad" style="margin-top:14px">{{ icon('alert') }}<div>{{ error }}</div></div>{% endif %}
+    <button class="btn btn-primary" style="margin-top:16px">{{ icon('shield') }} Check report</button>
   </form>
-  {% if error %}<p class="CRITICAL">{{ error }}</p>{% endif %}
-</div>
-{% if result %}
-<div class="card">
-  <div class="verdict {{ result.verdict }}">{{ result.verdict }}</div>
-  <p>{{ result.explanation }}</p>
+  {% if result %}{% set v = result.verdict %}
+  <div class="verdict {{ 'GENUINE' if v == 'GENUINE' else 'bad' }}" style="margin-top:26px"><div class="big">{{ icon('check' if v == 'GENUINE' else 'x-circle') }}</div>
+    <div><h2>{{ v }}</h2><p style="margin:0">{{ result.explanation }}</p>
+      {% if match %}<p style="margin:10px 0 0"><span class="badge ok">{{ icon('check') }} Matches our register: {{ match.report_id }}, issued {{ match.issued[:10] }}</span></p>
+      {% else %}<p style="margin:10px 0 0"><span class="badge {{ 'warn' if v == 'GENUINE' else 'bad' }}">{{ icon('alert') }} This exact file is not in our register of issued reports</span></p>{% endif %}
+      {% if claimed and match and match.report_id != claimed.report_id %}<p class="small" style="margin-top:8px"><b>Warning:</b> the QR code says {{ claimed.report_id }} but this file is {{ match.report_id }}.</p>{% endif %}
+    </div></div>
   {% for s in result.signatures %}
-  <details><summary class="muted">Technical details</summary>
-  <table>
-    {% for k in ['signer','signer_serial','signing_time','timestamp_trusted','intact','valid','trusted','revoked','coverage','modification_level','profile','error'] %}
-      {% if s.get(k) is not none %}<tr><th>{{ k }}</th><td>{{ s.get(k) }}</td></tr>{% endif %}
-    {% endfor %}
-  </table></details>
-  {% endfor %}
-</div>
-{% endif %}
+  <details class="faq" style="margin-top:16px"><summary>Technical details — signature {{ loop.index }}</summary>
+    <div class="table-wrap" style="margin-top:12px"><table class="data kv">
+    {% for k, label in [('signer','Signed by'),('signing_time','Signing time (timestamped)'),('timestamp_trusted','Timestamp trusted'),('intact','Content unchanged'),('valid','Signature valid'),('trusted','Chains to Dhrubotara root'),('revoked','Signer revoked'),('coverage','Coverage'),('modification_level','Modifications'),('profile','Certificate profile'),('signer_serial','Certificate serial'),('error','Error')] %}
+      {% if s.get(k) is not none %}<tr><th>{{ label }}</th><td>{{ s.get(k) }}</td></tr>{% endif %}{% endfor %}
+    </table></div></details>
+  {% endfor %}{% endif %}
+  <p class="muted" style="margin-top:22px">New to this? Read the <a href="/verify/guide">one-page verification guide</a>.</p>
+</div></section>
 {% endblock %}

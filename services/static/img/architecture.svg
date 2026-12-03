@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" font-family="Inter, Segoe UI, sans-serif" role="img" aria-label="Security architecture and data flows with trust boundaries">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a6bc2"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+    <style>
+      .zone{fill:#f7fafd;stroke:#c62828;stroke-width:2;stroke-dasharray:8 6}
+      .zt{font-size:13px;font-weight:700;fill:#0b2545}
+      .zs{font-size:11px;fill:#6b7a90}
+      .box{fill:#fff;stroke:#9fb6cf;stroke-width:1.5}
+      .bt{font-size:12.5px;font-weight:600;fill:#12233a}
+      .bs{font-size:10.5px;fill:#42526a}
+      .f{stroke:#0a6bc2;stroke-width:2;fill:none;marker-end:url(#a)}
+      .ft{stroke:#0d9488;stroke-width:2;fill:none;marker-end:url(#t);stroke-dasharray:5 4}
+      .fl{font-size:11px;font-weight:700;fill:#0a6bc2}
+      .key{fill:#0d9488}
+    </style>
+  </defs>
+  <rect width="1100" height="600" fill="#fff"/>
+
+  <!-- zones -->
+  <rect class="zone" x="20" y="40" width="240" height="250" rx="12"/>
+  <text class="zt" x="36" y="64">Branch LAN (×3)</text><text class="zs" x="36" y="80">TB1: branch ↔ internet</text>
+  <rect class="zone" x="20" y="320" width="240" height="210" rx="12"/>
+  <text class="zt" x="36" y="344">Patients, doctors, employers</text><text class="zs" x="36" y="360">untrusted devices</text>
+  <rect x="290" y="40" width="170" height="490" rx="12" fill="#eef4fb"/>
+  <text class="zt" x="312" y="64">Internet</text><text class="zs" x="312" y="80">(untrusted network)</text>
+  <rect class="zone" x="490" y="40" width="320" height="250" rx="12"/>
+  <text class="zt" x="506" y="64">Head-office DMZ</text><text class="zs" x="506" y="80">TB2: portal / API ↔ internet</text>
+  <rect class="zone" x="490" y="320" width="320" height="210" rx="12"/>
+  <text class="zt" x="506" y="344">Head-office LAN</text><text class="zs" x="506" y="360">TB3: DMZ ↔ internal</text>
+  <rect class="zone" x="840" y="40" width="240" height="320" rx="12"/>
+  <text class="zt" x="856" y="64">CA zone (issuing machine)</text><text class="zs" x="856" y="80">TB4: admin ↔ CA</text>
+  <rect class="zone" x="840" y="390" width="240" height="140" rx="12" style="fill:#fff6f6"/>
+  <text class="zt" x="856" y="414">Offline root (powered off)</text><text class="zs" x="856" y="430">TB5: air gap</text>
+
+  <!-- boxes -->
+  <rect class="box" x="40" y="100" width="200" height="70" rx="9"/>
+  <text class="bt" x="54" y="124">Branch collection PC</text><text class="bs" x="54" y="142">client cert per device (mTLS)</text><text class="bs" x="54" y="158">outbox for link failures</text>
+  <rect class="box" x="40" y="190" width="200" height="80" rx="9"/>
+  <text class="bt" x="54" y="214">Legacy instrument PC</text><text class="bs" x="54" y="232">TLS 1.2 ECDHE-AEAD only (D-01)</text><text class="bs" x="54" y="248">replace next year</text>
+  <rect class="box" x="40" y="380" width="200" height="60" rx="9"/>
+  <text class="bt" x="54" y="404">Patient browser / phone</text><text class="bs" x="54" y="422">trusts lab root (lab VM)</text>
+  <rect class="box" x="40" y="452" width="200" height="60" rx="9"/>
+  <text class="bt" x="54" y="476">Doctor / employer</text><text class="bs" x="54" y="494">verify page · QR · share link</text>
+
+  <rect class="box" x="510" y="100" width="280" height="70" rx="9"/>
+  <text class="bt" x="524" y="124">Patient portal :8443</text><text class="bs" x="524" y="142">TLS 1.3 only · HSTS · OTP login</text><text class="bs" x="524" y="158">verify, share links, trust center</text>
+  <rect class="box" x="510" y="190" width="280" height="80" rx="9"/>
+  <text class="bt" x="524" y="214">Branch upload API :9443</text><text class="bs" x="524" y="232">mutual TLS · OCSP 30 s cache + CRL</text><text class="bs" x="524" y="248">branch identity from certificate</text>
+
+  <rect class="box" x="510" y="380" width="135" height="130" rx="9"/>
+  <text class="bt" x="522" y="404">LIS &amp; report</text><text class="bt" x="522" y="420">server</text><text class="bs" x="522" y="440">PDF generation</text><text class="bs" x="522" y="456">issued-report</text><text class="bs" x="522" y="470">register</text>
+  <rect class="box" x="655" y="380" width="135" height="60" rx="9"/>
+  <text class="bt" x="667" y="404">Pathologists</text><text class="bs" x="667" y="422">personal signing keys</text>
+  <rect class="box" x="655" y="450" width="135" height="60" rx="9"/>
+  <text class="bt" x="667" y="474">Logs &amp; monitors</text><text class="bs" x="667" y="492">expiry · alerts</text>
+
+  <rect class="box" x="860" y="100" width="200" height="74" rx="9"/>
+  <text class="bt" x="874" y="124">Issuing CA + RA</text><text class="bs" x="874" y="142">policy-as-code · dual approval</text><text class="bs" x="874" y="158">pathLen 0 · name constraints</text>
+  <rect class="box" x="860" y="186" width="200" height="74" rx="9"/>
+  <text class="bt" x="874" y="210">Repository :8888</text><text class="bs" x="874" y="228">OCSP · CRL · certs · TSA</text><text class="bs" x="874" y="244">plain HTTP, signed objects</text>
+  <rect class="box" x="860" y="272" width="200" height="72" rx="9"/>
+  <text class="bt" x="874" y="296">Transparency log</text><text class="bs" x="874" y="314">hash-chained (EX4)</text><text class="bs" x="874" y="330">+ independent monitor</text>
+  <rect class="box" x="860" y="446" width="200" height="66" rx="9"/>
+  <text class="bt" x="874" y="470">Root CA R1 (P-384)</text><text class="bs" x="874" y="488">3 uses logged · 10-year life</text>
+
+  <!-- key icons -->
+  <g class="key"><circle cx="228" cy="112" r="5"/><circle cx="778" cy="112" r="5"/><circle cx="778" cy="202" r="5"/><circle cx="778" cy="392" r="5"/><circle cx="1048" cy="112" r="5"/><circle cx="1048" cy="458" r="5"/></g>
+
+  <!-- flows -->
+  <path class="f" d="M240 135 H500 V215 H508"/><text class="fl" x="300" y="128">F1 uploads (mTLS)</text>
+  <path class="f" d="M240 230 H470 V240 H508"/>
+  <path class="f" d="M508 135 H400 V410 H244"/><text class="fl" x="308" y="300">F5 signed reports</text>
+  <path class="f" d="M240 482 H430 V150 H508"/><text class="fl" x="308" y="470">F7 verify</text>
+  <path class="f" d="M650 270 V300 H580 V378"/><text class="fl" x="590" y="296">F2</text>
+  <path class="f" d="M655 410 H648"/><text class="fl" x="646" y="372">F3 sign</text>
+  <path class="ft" d="M600 380 V300 H840 V223 H858"/><text class="fl" x="700" y="296" style="fill:#0d9488">F4 timestamp</text>
+  <path class="ft" d="M790 238 H828 V223 H858"/><text class="fl" x="800" y="182" style="fill:#0d9488">F8 OCSP/CRL</text>
+  <path class="ft" d="M960 446 V350"/><text class="fl" x="968" y="400" style="fill:#0d9488">F9 offline</text>
+
+  <!-- legend -->
+  <g transform="translate(20 552)">
+    <rect width="30" height="14" rx="3" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4"/><text class="bs" x="38" y="11">trust boundary</text>
+    <path class="f" d="M150 7h36"/><text class="bs" x="194" y="11">data flow (TLS)</text>
+    <path class="ft" d="M300 7h36"/><text class="bs" x="344" y="11">PKI flow (signed objects / offline)</text>
+    <circle class="key" cx="560" cy="7" r="5"/><text class="bs" x="572" y="11">private key location</text>
+  </g>
+</svg>
