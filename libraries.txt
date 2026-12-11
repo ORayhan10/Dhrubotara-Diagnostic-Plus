@@ -1,3 +1,4 @@
+HEAD
 1. Install the tools (once)
 Python 3.13 from https://www.python.org/downloads/. In the installer, tick "Add python.exe to PATH".
 Git for Windows from https://git-scm.com/download/win. It also provides the OpenSSL that the EX6 measurement uses.
@@ -64,4 +65,72 @@ Notes and common problems
 "Secure Connection Failed" / unknown issuer: the root changed, for example after bootstrap --force. Delete the old Dhrubotara root in Firefox and import the new one (step 7).
 Port already in use: another program is using 8443, 8080, 9443 or 8888. Close it, or restart the PC.
 Getting updates later: run git pull in the project folder, then restart run_lab.py. You only need to rebuild with bootstrap --force if I say the lab format changed.
+=======
+1. Install the tools (once)
+Python 3.13 from https://www.python.org/downloads/. In the installer, tick "Add python.exe to PATH".
+Git for Windows from https://git-scm.com/download/win. It also provides the OpenSSL that the EX6 measurement uses.
+Firefox from https://www.mozilla.org/firefox/.
+Open a new PowerShell window and check:
+
+
+python --version      # should show 3.13.x
+git --version
+2. Get the project and install the libraries
+
+cd D:\
+git clone https://github.com/nadim-srabon/pki_secure_communication.git
+cd pki_secure_communication
+
+python -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip
+.venv\Scripts\python -m pip install -r requirements.txt
+Calling .venv\Scripts\python directly avoids the "running scripts is disabled" error that Activate.ps1 often hits.
+
+3. Build the lab PKI
+
+.venv\Scripts\python pkictl.py bootstrap
+This creates the root CA, issuing CA, all certificates, keys, passphrases and signed sample reports inside lab\ on that PC. These are new keys, not the same ones as on this PC.
+
+4. Start the lab
+
+.venv\Scripts\python run_lab.py
+Leave this window open; Ctrl+C stops everything. The two expiry WARNING alerts it prints are expected. If Windows Firewall asks for access, choose Private networks only, or cancel; everything works through 127.0.0.1.
+
+5. Add the lab names to the hosts file (once, as administrator)
+Open PowerShell as Administrator (Start → type PowerShell → right-click → Run as administrator):
+
+
+Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "`n127.0.0.1  portal.dhrubotara.test`n127.0.0.1  upload.dhrubotara.test`n127.0.0.1  ocsp.dhrubotara.test`n127.0.0.1  crl.dhrubotara.test"
+ipconfig /flushdns
+6. Create a separate Firefox profile
+A separate profile keeps the lab root certificate out of your normal browser.
+
+Close Firefox completely.
+Press Win+R, type firefox -P, and press Enter.
+Click Create Profile → Next, name it dhrubotara-lab, then Finish.
+Select dhrubotara-lab and click Start Firefox.
+7. Trust the lab root certificate in that profile
+Show the fingerprint you will compare against, in a normal PowerShell inside the project folder:
+
+.venv\Scripts\python -c "from pki import keystore,settings; print(keystore.fingerprint(keystore.load_cert(settings.lab().public/'root.cert.pem')))"
+In the lab Firefox, go to Settings → Privacy & Security → Certificates → View Certificates… → Authorities → Import…
+Choose D:\pki_secure_communication\lab\public\root.cert.pem.
+Tick "Trust this CA to identify websites", click View and check that the SHA-256 fingerprint matches step 1, then click OK.
+8. Open the website
+Go to https://portal.dhrubotara.test:8443/. You should see a padlock and no warning.
+
+Patient login: use 01700000000, 01700000001 or 01700000002. The 6-digit code appears at https://portal.dhrubotara.test:8443/lab/sms, or in lab\logs\sms_outbox.jsonl.
+Useful pages: Home, PKI & SOC, Tamper Lab, Evidence, Verify Report.
+IT console: /admin, and the signing studio at /admin/studio. These only open from the PC running the lab.
+9. Optional: demo and tests
+Run these in a second PowerShell window in the project folder while the lab is running:
+
+
+.venv\Scripts\python -m tools.demo          # the 11-step demo; also fills the SOC page with refusals and alerts
+.venv\Scripts\python -m pytest -q           # 27 tests (about 1 minute; uses its own temporary lab)
+Notes and common problems
+"Secure Connection Failed" / unknown issuer: the root changed, for example after bootstrap --force. Delete the old Dhrubotara root in Firefox and import the new one (step 7).
+Port already in use: another program is using 8443, 8080, 9443 or 8888. Close it, or restart the PC.
+Getting updates later: run git pull in the project folder, then restart run_lab.py. You only need to rebuild with bootstrap --force if I say the lab format changed.
+98c5412ad974c118cec7a18fd2f662bc8dccfe0b
 When the semester ends: remove the dhrubotara-lab Firefox profile (firefox -P → Delete Profile) and the four hosts-file lines.
